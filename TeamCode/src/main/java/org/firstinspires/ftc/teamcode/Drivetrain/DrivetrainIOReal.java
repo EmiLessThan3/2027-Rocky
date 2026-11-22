@@ -12,7 +12,7 @@ public class DrivetrainIOReal implements DrivetrainIO{
     //GoBilda 500 rpm motors
     public DcMotorEx frontRight, frontLeft, backRight, backLeft;
 
-    //Kickstands on the bottom of the robot
+    //Brakes on the bottom of the robot
     public Servo leftFoot, rightFoot;
 
     public DrivetrainIOReal(HardwareMap hwMap) {
@@ -33,6 +33,9 @@ public class DrivetrainIOReal implements DrivetrainIO{
         backRight.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         backLeft.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
+        leftFoot = hwMap.get(Servo.class, "leftFoot");
+        rightFoot = hwMap.get(Servo.class, "rightFoot");
+
     }
 
     @Override
@@ -52,5 +55,11 @@ public class DrivetrainIOReal implements DrivetrainIO{
         double fieldY = x * Math.sin(offset) + y * Math.cos(offset);
 
         setDriveMotorPower(fieldY, fieldX, turn);
+    }
+
+    @Override
+    public void setFeetPosition(double lPosition, double rPosition){
+        rightFoot.setPosition(rPosition);
+        leftFoot.setPosition(lPosition);
     }
 }

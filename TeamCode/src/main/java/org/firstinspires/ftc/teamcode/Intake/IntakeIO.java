@@ -10,6 +10,9 @@ public interface IntakeIO {
         boolean middleDistance = false;
         boolean rightDistance = false;
         boolean overallVerdict = false;
+        double colorSensorOutputBlue = 0.0;
+        double colorSensorOutputRed = 0.0;
+        double colorSensorOutputGreen = 0.0;
 
     }
 

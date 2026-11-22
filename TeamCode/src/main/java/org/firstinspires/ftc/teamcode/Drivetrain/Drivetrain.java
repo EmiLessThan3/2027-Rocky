@@ -45,6 +45,13 @@ public class Drivetrain implements DrivetrainConstant {
         return drivePIDPower;
     }
 
+    public void feetIn(){
+        io.setFeetPosition(lFootIn , rFootIn);
+    }
+
+    public void feetOut(){
+        io.setFeetPosition(lFootOut , rFootOut);
+    }
 
     public void setDriveSetPoint(){
         drivePIDheading.setSetpoint(headingSetpoint);

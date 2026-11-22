@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Intake;
 
+import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.DigitalChannelImpl;
@@ -15,6 +16,8 @@ public class IntakeIOReal implements IntakeIO{
     //Gobilda distance sensor, swyft distance sensor Left, swyft distance sensor Right
     public DigitalChannel gBDistance, sDistanceLeft, sDistanceRight;
 
+    public ColorSensor colorSensor;
+
     public IntakeIOReal(HardwareMap hwMap){
 
         intake = hwMap.get(DcMotorEx.class, "intake");
@@ -26,6 +29,8 @@ public class IntakeIOReal implements IntakeIO{
         sDistanceLeft.setMode(DigitalChannel.Mode.INPUT);
         sDistanceRight.setMode(DigitalChannel.Mode.INPUT);
 
+        colorSensor = hwMap.get(ColorSensor.class, "colorSensor");
+
     }
 
     @Override
@@ -36,6 +41,9 @@ public class IntakeIOReal implements IntakeIO{
         inputs.middleDistance = gBDistance.getState();
         inputs.rightDistance = sDistanceRight.getState();
         inputs.overallVerdict = (inputs.leftDistance && inputs.middleDistance) || (inputs.leftDistance && inputs.rightDistance) || (inputs.middleDistance && inputs.rightDistance);
+        inputs.colorSensorOutputBlue = colorSensor.blue();
+        inputs.colorSensorOutputRed = colorSensor.red();
+        inputs.colorSensorOutputGreen = colorSensor.green();
     }
 
     /**

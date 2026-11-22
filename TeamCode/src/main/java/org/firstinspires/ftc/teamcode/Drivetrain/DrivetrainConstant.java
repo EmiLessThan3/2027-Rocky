@@ -11,5 +11,9 @@ public interface DrivetrainConstant {
 
     public static double kDP = 8, kDI = 1.8, kDD = 1.7;
 
+    public double lFootIn = 0.0;
+    public double lFootOut = 0.0;
+    public double rFootIn = 0.0;
+    public double rFootOut = 0.0;
 
 }
