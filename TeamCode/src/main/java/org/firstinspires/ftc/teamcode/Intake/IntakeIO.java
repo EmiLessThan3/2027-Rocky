@@ -17,6 +17,10 @@ public interface IntakeIO {
     }
 
     public default void updateInputs (IntakeIO.IntakeIOInputs inputs) {};
+    /**
+     * provides the given power to the intake motor
+     * @param power the power supplied to the intake motor
+     * */
     public default void setIntakePower(double power){};
 
 }

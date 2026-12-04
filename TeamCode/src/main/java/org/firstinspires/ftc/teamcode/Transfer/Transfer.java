@@ -10,7 +10,9 @@ public class Transfer implements TransferConstants{
         this.io = io;
     }
 
-    public void periodic(){}
+    public void periodic(){
+        io.updateInputs(inputs);
+    }
 
     public void feed(){
         io.setTransferPower(feedPower);

@@ -44,8 +44,7 @@ public class PoseEstimator {
         PoseEstimator.robotPose = initialPose;
         PoseEstimator.useAT = useAT;
         pinpoint = hwMap.get(GoBildaPinpointDriver.class, "pinpoint");
-        pinpoint.setOffsets(-1.9, -15.6, DistanceUnit.CM);
-        //used to be 4,17
+        pinpoint.setOffsets(-10.7, -16.4, DistanceUnit.CM);
         if (forceReset || pinpoint.getDeviceStatus() != GoBildaPinpointDriver.DeviceStatus.READY) pinpoint.setPosition(initialPose);
         pinpoint.initialize();
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
@@ -54,14 +53,14 @@ public class PoseEstimator {
         pinpoint.recalibrateIMU();
         pinpoint.update();
 
-        VisionPortal.Builder builder = new VisionPortal.Builder();
-        aprilTag = AprilTagProcessor.easyCreateWithDefaults();
-        builder.setCamera(hwMap.get(WebcamName.class, "Webcam 1"));
-        builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
-        builder.setCameraResolution(new Size(1280, 720));
-        builder.addProcessor(aprilTag);
-        VisionPortal visionPortal = builder.build();
-        visionPortal.resumeStreaming();
+//        VisionPortal.Builder builder = new VisionPortal.Builder();
+//        aprilTag = AprilTagProcessor.easyCreateWithDefaults();
+//        builder.setCamera(hwMap.get(WebcamName.class, "Webcam 1"));
+//        builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
+//        builder.setCameraResolution(new Size(1280, 720));
+//        builder.addProcessor(aprilTag);
+//        VisionPortal visionPortal = builder.build();
+//        visionPortal.resumeStreaming();
 
 
         //If the limelight can localize at startup, use that for the initial pose.

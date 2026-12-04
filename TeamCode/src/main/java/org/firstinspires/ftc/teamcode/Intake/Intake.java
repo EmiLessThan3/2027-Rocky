@@ -9,7 +9,9 @@ public class Intake implements IntakeConstant{
         this.io = io;
     }
 
-    public void periodic(){}
+    public void periodic(){
+        io.updateInputs(inputs);
+    }
 
     public void intake(){
         io.setIntakePower(intakePower);
@@ -30,7 +32,5 @@ public class Intake implements IntakeConstant{
      * @return The power of the Intake Motor
      */
     public double getIntakePower() {return inputs.intakePower;}
-
-
 
 }

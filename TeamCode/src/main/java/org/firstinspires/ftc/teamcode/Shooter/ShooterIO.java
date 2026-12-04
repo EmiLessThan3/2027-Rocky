@@ -4,6 +4,9 @@ public interface ShooterIO {
 
     public static class ShooterIOInputs {
         double nectarVelocity = 0.0;
+        double pollenVelocity = 0.0;
+        double nectarPower = 0.0;
+        double pollenPower = 0.0;
     }
 
     public default void updateInputs(ShooterIO.ShooterIOInputs inputs) {};
@@ -29,5 +32,15 @@ public interface ShooterIO {
      * RPM to D/S is RPM * 6
      */
     public default void setPollenVelocity(double velocity) {};
+
+    /**
+     * @param position the servo position to set the pollen stop to
+     */
+    public default void setPollenStopPosition(double position) {};
+
+    /**
+     * @param position the servo position to set the nectar stop to
+     */
+    public default void setNectarStopPosition(double position) {};
 
 }

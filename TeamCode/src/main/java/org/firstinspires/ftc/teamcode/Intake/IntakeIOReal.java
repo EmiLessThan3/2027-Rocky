@@ -21,29 +21,29 @@ public class IntakeIOReal implements IntakeIO{
     public IntakeIOReal(HardwareMap hwMap){
 
         intake = hwMap.get(DcMotorEx.class, "intake");
-        gBDistance = hwMap.get(DigitalChannel.class, "gBDistance");
-        sDistanceLeft = hwMap.get(DigitalChannel.class, "sDistanceLeft");
-        sDistanceRight = hwMap.get(DigitalChannel.class, "sDistanceRight");
+//        gBDistance = hwMap.get(DigitalChannel.class, "gBDistance");
+//        sDistanceLeft = hwMap.get(DigitalChannel.class, "sDistanceLeft");
+//        sDistanceRight = hwMap.get(DigitalChannel.class, "sDistanceRight");
+//
+//        gBDistance.setMode(DigitalChannel.Mode.INPUT);
+//        sDistanceLeft.setMode(DigitalChannel.Mode.INPUT);
+//        sDistanceRight.setMode(DigitalChannel.Mode.INPUT);
 
-        gBDistance.setMode(DigitalChannel.Mode.INPUT);
-        sDistanceLeft.setMode(DigitalChannel.Mode.INPUT);
-        sDistanceRight.setMode(DigitalChannel.Mode.INPUT);
-
-        colorSensor = hwMap.get(ColorSensor.class, "colorSensor");
+//        colorSensor = hwMap.get(ColorSensor.class, "colorSensor");
 
     }
 
     @Override
     public void updateInputs (IntakeIO.IntakeIOInputs inputs) {
-        inputs.intakeCurrent = intake.getCurrent(CurrentUnit.AMPS);
-        inputs.intakePower = intake.getPower();
-        inputs.leftDistance = sDistanceLeft.getState();
-        inputs.middleDistance = gBDistance.getState();
-        inputs.rightDistance = sDistanceRight.getState();
-        inputs.overallVerdict = (inputs.leftDistance && inputs.middleDistance) || (inputs.leftDistance && inputs.rightDistance) || (inputs.middleDistance && inputs.rightDistance);
-        inputs.colorSensorOutputBlue = colorSensor.blue();
-        inputs.colorSensorOutputRed = colorSensor.red();
-        inputs.colorSensorOutputGreen = colorSensor.green();
+//        inputs.intakeCurrent = intake.getCurrent(CurrentUnit.AMPS);
+//        inputs.intakePower = intake.getPower();
+//        inputs.leftDistance = sDistanceLeft.getState();
+//        inputs.middleDistance = gBDistance.getState();
+//        inputs.rightDistance = sDistanceRight.getState();
+//        inputs.overallVerdict = (inputs.leftDistance && inputs.middleDistance) || (inputs.leftDistance && inputs.rightDistance) || (inputs.middleDistance && inputs.rightDistance);
+//        inputs.colorSensorOutputBlue = colorSensor.blue();
+//        inputs.colorSensorOutputRed = colorSensor.red();
+//        inputs.colorSensorOutputGreen = colorSensor.green();
     }
 
     /**

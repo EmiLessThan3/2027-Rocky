@@ -11,9 +11,9 @@ public class DrivetrainIOReal implements DrivetrainIO{
 
     //GoBilda 500 rpm motors
     public DcMotorEx frontRight, frontLeft, backRight, backLeft;
-
-    //Brakes on the bottom of the robot
-    public Servo leftFoot, rightFoot;
+//
+//    //Brakes on the bottom of the robot
+//    public Servo leftFoot, rightFoot;
 
     public DrivetrainIOReal(HardwareMap hwMap) {
 
@@ -33,33 +33,60 @@ public class DrivetrainIOReal implements DrivetrainIO{
         backRight.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         backLeft.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
-        leftFoot = hwMap.get(Servo.class, "leftFoot");
-        rightFoot = hwMap.get(Servo.class, "rightFoot");
+        //Servo 1 on Control Hub
+//        leftFoot = hwMap.get(Servo.class, "leftFoot");
+        //Servo 4 on Control Hub
+//        rightFoot = hwMap.get(Servo.class, "rightFoot");
 
     }
 
+    /**
+     * @param x    the power in the x direction
+     * @param y    the power in the y direction
+     * @param turn the turning power
+     */
     @Override
-    public void setDriveMotorPower(double y, double x, double turn) {
+    public void setDriveMotorPower(double x, double y, double turn) {
 
-        backRight.setPower(y - x + turn);
-        backLeft.setPower(y + x - turn);
-        frontRight.setPower(y + x + turn);
-        frontLeft.setPower(y - x - turn);
+       backRight.setPower(y - x - turn);
+       backLeft.setPower(y + x + turn);
+       frontRight.setPower(y + x - turn);
+       frontLeft.setPower(y - x + turn);
+
+       // backRight.setPower(y - x + turn);
+        //backLeft.setPower(y + x - turn);
+       // frontRight.setPower(y + x + turn);
+       // frontLeft.setPower(y - x - turn);
 
     }
 
+    /**
+     * @param y             the power in the y direction
+     * @param x             the power in the x direction
+     * @param turn          the turning power
+     * @param headingOffset an offset for field oriented based on the alliance we're on
+     */
     @Override
-    public void setFieldDriveMotorPower(double y, double x, double turn, double headingOffset) {
+    public void setFieldDriveMotorPower(double x, double y, double turn, double headingOffset) {
         double offset = PoseEstimator.getPose().getHeading(AngleUnit.RADIANS) + headingOffset;
         double fieldX = x * Math.cos(offset) - y * Math.sin(offset);
         double fieldY = x * Math.sin(offset) + y * Math.cos(offset);
 
-        setDriveMotorPower(fieldY, fieldX, turn);
+        setDriveMotorPower(fieldX, fieldY, turn);
+    }
+
+    /**
+     * @param lPosition the position supplied to the left foot
+     * @param rPosition the position supplied to the right foot
+     */
+    @Override
+    public void setFeetPosition(double lPosition, double rPosition){
+//        rightFoot.setPosition(rPosition);
+//        leftFoot.setPosition(lPosition);
     }
 
     @Override
-    public void setFeetPosition(double lPosition, double rPosition){
-        rightFoot.setPosition(rPosition);
-        leftFoot.setPosition(lPosition);
+    public void updateInputs(DrivetrainIO.DrivetrainIOInputs inputs){
+        //inputs.feetPosition = rightFoot.getPosition();
     }
 }

@@ -1,10 +1,12 @@
 package org.firstinspires.ftc.teamcode.Shooter;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.math_utils.PIDController;
 
 public class ShooterIOReal implements ShooterIO, ShooterConstants{
 
@@ -14,22 +16,30 @@ public class ShooterIOReal implements ShooterIO, ShooterConstants{
     public ShooterIOReal(HardwareMap hwMap){
 
         nectarShooter = hwMap.get(DcMotorEx.class, "nectar");
-        pollenShooter = hwMap.get(DcMotorEx.class, "pollen");
+        pollenShooter = hwMap.get(DcMotorEx.class, "paul");
 
+        //Servo 3 on Control Hub
         nectarStop = hwMap.get(Servo.class, "nectarStop");
+        //Servo 0 on Control Hub
         pollenStop = hwMap.get(Servo.class, "pollenStop");
 
-        nectarShooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-        pollenShooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-
-        nectarShooter.setVelocityPIDFCoefficients(kNP,kNI,kND,kNF);
-        pollenShooter.setVelocityPIDFCoefficients(kPP,kPI,kPD,kPF);
+        nectarShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        pollenShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+//
+//        nectarShooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+//        pollenShooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+//
+//        nectarShooter.setVelocityPIDFCoefficients(kNP,kNI,kND,kNF);
+//        pollenShooter.setVelocityPIDFCoefficients(kPP,kPI,kPD,kPF);
 
     }
 
     @Override
     public void updateInputs(ShooterIOInputs inputs){
         inputs.nectarVelocity = nectarShooter.getVelocity(AngleUnit.DEGREES);
+        inputs.pollenVelocity = pollenShooter.getVelocity(AngleUnit.DEGREES);
+        inputs.nectarPower = nectarShooter.getPower();
+        inputs.pollenPower = pollenShooter.getPower();
     }
 
     /**
@@ -45,7 +55,7 @@ public class ShooterIOReal implements ShooterIO, ShooterConstants{
      */
     @Override
     public void setPollenPower(double power){
-        nectarShooter.setPower(power);
+        pollenShooter.setPower(power);
     }
 
     /**
@@ -64,6 +74,22 @@ public class ShooterIOReal implements ShooterIO, ShooterConstants{
     @Override
     public void setPollenVelocity(double velocity){
         pollenShooter.setVelocity(velocity, AngleUnit.DEGREES);
+    }
+
+    /**
+     * @param position the servo position to set the pollen stop to
+     */
+    @Override
+    public void setPollenStopPosition(double position){
+        pollenStop.setPosition(position);
+    }
+
+    /**
+     * @param position the servo position to set the nectar stop to
+     */
+    @Override
+    public void setNectarStopPosition(double position){
+        nectarStop.setPosition(position);
     }
 
 }

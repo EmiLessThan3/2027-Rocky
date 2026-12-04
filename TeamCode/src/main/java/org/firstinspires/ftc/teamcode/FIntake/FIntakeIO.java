@@ -10,5 +10,9 @@ public interface FIntakeIO {
     }
 
     public default void updateInputs (FIntakeIO.FIntakeIOInputs inputs) {};
+
+    /**
+     * @param position the position supplied to the FIntake servo
+     */
     public default void setPosition (double position) {};
 }

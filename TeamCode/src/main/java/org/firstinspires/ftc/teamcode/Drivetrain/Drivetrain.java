@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.Drivetrain;
 
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -21,8 +20,8 @@ public class Drivetrain implements DrivetrainConstant {
     public Vector audienceOrbitVector;
     public double drivePIDPower;
 
-    public Drivetrain (HardwareMap hwMap){
-
+    public Drivetrain(DrivetrainIO io, HardwareMap hwMap){
+        this.io = io;
         turnController = new PIDController(2.3, 0.04, 0.2);
         drivePIDheading = new PIDController(kDP, kDI, kDD);
 
@@ -56,5 +55,14 @@ public class Drivetrain implements DrivetrainConstant {
     public void setDriveSetPoint(){
         drivePIDheading.setSetpoint(headingSetpoint);
     }
+
+    public void driveFieldOriented(double x, double y, double turn, double headingOffset){
+        io.setFieldDriveMotorPower(x, y, turn, headingOffset);
+    }
+
+    public void driveRobotOriented(double x, double y, double turn){
+        io.setDriveMotorPower(x, y, turn);
+    }
+
 
 }

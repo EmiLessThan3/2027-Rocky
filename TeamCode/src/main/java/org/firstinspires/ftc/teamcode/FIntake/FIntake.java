@@ -7,7 +7,9 @@ public class FIntake implements FIntakeConstants {
     private final FIntakeIO.FIntakeIOInputs inputs = new FIntakeIO.FIntakeIOInputs();
     public FIntake(FIntakeIO io) { this.io = io;}
 
-    public void periodic(){}
+    public void periodic(){
+        io.updateInputs(inputs);
+    }
 
     public void fIntakeUp(){
         io.setPosition(fIntakeUpPos);
