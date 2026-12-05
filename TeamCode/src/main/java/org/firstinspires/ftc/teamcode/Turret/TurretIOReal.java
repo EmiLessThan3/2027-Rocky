@@ -1,8 +1,9 @@
 package org.firstinspires.ftc.teamcode.Turret;
 
+import static org.firstinspires.ftc.teamcode.Turret.TurretConstants.zeroOffset;
+
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class TurretIOReal implements TurretIO{
@@ -14,7 +15,7 @@ public class TurretIOReal implements TurretIO{
 
         //Servo 2 on Control Hub
         turret = hwMap.get(CRServo.class, "turret");
-        //Plugged into the Transfer's encoder port
+        //Plugged into the Control Hub's Analog Port 0 channel 2
         turretEncoder = hwMap.get(AnalogInput.class, "encoder");
 
 // Position return with adjustable offset
@@ -29,7 +30,9 @@ public class TurretIOReal implements TurretIO{
     @Override
     public void updateInputs (TurretIO.TurretIOInputs inputs) {
         inputs.turretPower = turret.getPower();
-        inputs.turretPosition = turretEncoder.getVoltage() / 3.2 * 360;
+        inputs.rawTurretPosition = (turretEncoder.getVoltage() / 3.2) * 360;
+        inputs.turretPosition = inputs.rawTurretPosition - zeroOffset;
+        inputs.turretPositionClipped = ((inputs.turretPosition + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
     }
 
     @Override

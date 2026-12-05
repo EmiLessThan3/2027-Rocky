@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.Teleops;
 
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -64,40 +63,68 @@ public class CompTeleOp extends OpMode {
         transfer.periodic();
        // fIntake.periodic();
         turret.periodic();
-
-        drivetrain.driveFieldOriented(gamepad1.left_stick_x, gamepad1.left_stick_y, gamepad1.right_stick_x, Math.PI/2);
+//
+//        drivetrain.driveFieldOriented(gamepad1.left_stick_x, gamepad1.left_stick_y, gamepad1.right_stick_x, Math.PI/2);
 
         if(gamepad1.right_trigger_pressed){
-            shooter.setPollenSetpointBetter(150);
+            shooter.setPollenSetpoint(100.0);
+            shooter.setNectarSetpoint(0.0);
             shooter.pollenStopIn();
+            shooter.nectarStopIn();
 
             if((Math.abs(shooter.getPollenVelocity() - shooter.getPollenSetpoint())) <= ShooterConstants.pollenThreshold){
                 shooter.pollenStopOut();
-                shooter.setPollenSetpointBetter(150);
+                shooter.setPollenSetpoint(100.0);
+                transfer.feed();
+                intake.intake();
+            }
+
+            if((Math.abs(shooter.getNectarVelocity() - shooter.getNectarSetpoint())) <= ShooterConstants.nectarThreshold){
+                shooter.nectarStopOut();
+                shooter.setNectarSetpoint(0.0);
                 transfer.feed();
                 intake.intake();
             }
         }else{
-            shooter.setPollenSetpointBetter(0.0);
+            shooter.setNectarSetpoint(0.0);
+            shooter.setPollenSetpoint(0.0);
+            shooter.nectarStopIn();
             shooter.pollenStopIn();
             transfer.off();
             intake.off();
         }
 
+//        if(gamepad1.dpad_up){
+//            turret.setTurretSetpoint(30.0);
+//        }else{
+//            turret.setTurretSetpoint(0.0);
+//        }
+
 
         telemetry.addData("heading", PoseEstimator.getPose().getHeading(AngleUnit.DEGREES));
         telemetry.addData("pollenShooter Velocity", shooter.getPollenVelocity());
         telemetry.addData("setpoint", shooter.getPollenSetpoint());
+        telemetry.addData("turret Position", turret.getTurretPosition());
+        telemetry.addData("turret Setpoint", turret.getTurretSetpoint());
+
 
 
         // Numeric series -> shows up in the Panels Graph widget (and Driver Station)
         panels.addData("heading", PoseEstimator.getPose().getHeading(AngleUnit.DEGREES));
         panels.addData("pollenShooter Velocity", shooter.getPollenVelocity());
-        panels.addData("setpoint", shooter.getPollenSetpoint());
+        panels.addData("pollen Setpoint", shooter.getPollenSetpoint());
+        panels.addData("nectarShooterVelocity", shooter.getNectarVelocity());
+        panels.addData("nectar Setpoint", shooter.getNectarSetpoint());
+        panels.addData("turret Position", turret.getTurretPosition());
+        panels.addData("turret Setpoint", turret.getTurretSetpoint());
+        panels.addData("turret raw Position", turret.getRawTurretPosition());
+        panels.addData("turret clipped pos", turret.getClippedPosition());
 
         panels.debug("heading:" + PoseEstimator.getPose().getHeading(AngleUnit.DEGREES));
         panels.debug("pollenShooter Velocity:" + shooter.getPollenVelocity());
-        panels.debug("setpoint" + shooter.getPollenSetpoint());
+        panels.debug("pollen Setpoint" + shooter.getPollenSetpoint());
+        panels.debug("nectarShooter Velocity:" + shooter.getNectarVelocity());
+        panels.debug("nectar Setpoint" + shooter.getNectarSetpoint());
 
         telemetry.update();
         panels.update();

@@ -6,9 +6,9 @@ import com.bylazar.configurables.annotations.Configurable;
 public interface ShooterConstants {
     // public static double kVP = 400.0, kVI = 60.0, kVD = 30.0, kVF = 50.0;
 
-    double kNP = 1.0; //TODO: change Nectar P
-    double kNI = 0.0;
-    double kND = 0.0;
+//    double kNP = 1.0; //TODO: change Nectar P
+//    double kNI = 0.0;
+//    double kND = 0.0;
     double kNF = 0.0;
 //    public static double kPP = 1.0; //TODO: change Pollen P
 //    public static double kPI = 0.0;
@@ -28,7 +28,7 @@ public interface ShooterConstants {
     double nectarStopIn = 0.5;
     double nectarStopOut = 0.3;
 
-    double nectarThreshold = 10;
+    double nectarThreshold = 5;
     double pollenThreshold = 5;
 
     double nectarShooterMax = 300.0;

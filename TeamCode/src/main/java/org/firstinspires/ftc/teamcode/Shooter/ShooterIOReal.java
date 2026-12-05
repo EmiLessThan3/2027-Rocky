@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Shooter;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -22,6 +23,8 @@ public class ShooterIOReal implements ShooterIO, ShooterConstants{
         nectarStop = hwMap.get(Servo.class, "nectarStop");
         //Servo 0 on Control Hub
         pollenStop = hwMap.get(Servo.class, "pollenStop");
+
+        nectarShooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
         nectarShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         pollenShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
