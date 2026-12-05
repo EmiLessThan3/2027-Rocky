@@ -1,12 +1,13 @@
 package org.firstinspires.ftc.teamcode.Shooter;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.math_utils.PIDController;
 
 import java.awt.font.NumericShaper;
-
+@Configurable
 public class Shooter implements ShooterConstants, ShooterIO {
 
     private final ShooterIO io;
@@ -16,6 +17,9 @@ public class Shooter implements ShooterConstants, ShooterIO {
     double scaledOutput;
     double clippedOutput;
     double setPoint = 0.0;
+    public static double kPP = 0.03; //TODO: change Pollen P
+    public static double kPI = 0.001;
+    public static double kPD = 0.01;
 
     public Shooter(ShooterIO io) {
         this.io = io;
@@ -26,11 +30,10 @@ public class Shooter implements ShooterConstants, ShooterIO {
     public void periodic() {
         io.updateInputs(inputs);
 
-        pollenController.setSetpoint(setPoint);
+        double ff = setPoint / pollenShooterMax;
         double PIDOutput = pollenController.calculate(inputs.pollenVelocity, setPoint);
-        scaledOutput = Range.scale(PIDOutput, pollenShooterMin, pollenShooterMax, 0, 1);
-        clippedOutput = Range.clip(scaledOutput, 0.0, 1.0);
-        setPollenPower(clippedOutput);
+        clippedOutput = Range.clip(PIDOutput + ff, 0.0, 1.0);
+        io.setPollenPower(clippedOutput);
     }
 
     /**
