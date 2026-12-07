@@ -7,8 +7,11 @@ public interface TurretConstants {
 //    double kI = 0.0;
 //    double kD = 0.0;
 
-    double turretMax = 87.0;
-    double turretMin = -90.0;
+    double turretMax = 0.5;
+    double turretMin = -0.5;
 
     double zeroOffset = 169.7625;
+
+    double turretThreshold = 1.5;
+
 }

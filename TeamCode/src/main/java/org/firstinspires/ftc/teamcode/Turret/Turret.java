@@ -12,25 +12,43 @@ public class Turret implements TurretConstants{
     private final TurretIO.TurretIOInputs inputs = new TurretIO.TurretIOInputs();
     public PIDController turretController;
     public double setPoint;
-    public double clippedValue;
-    public static double kP = 0.01;
-    public static double kI = 0.0;
-    public static double kD = 0.0;
+    private double profiledSetpoint = 0.0;
+    public double error;
+    public static double kP = 0.011;
+    public static double kI = 0.002;
+    public static double kD = 0.0005;
+    public static double staticFriction = 0.045;
 
 
     public Turret(TurretIO io){
         this.io = io;
-        turretController = new PIDController(kP, kI, kD, 0.1);
+        turretController = new PIDController(kP, kI, kD, 0.02);
     }
 
     public void periodic(){
         io.updateInputs(inputs);
 
-        double FF = 0.0;
+        this.error = Math.abs(setPoint - inputs.turretPositionClipped);
+
+
+        if (this.error < 12.0) {
+            turretController.setPID(kP, kI, kD);
+        } else {
+            turretController.setPID(kP, 0.0, kD);
+            turretController.reset();
+        }
+
         double PIDOutput = turretController.calculate(inputs.turretPositionClipped, setPoint);
+        double FF = Math.signum(setPoint - inputs.turretPositionClipped) * staticFriction;
         double clippedValue = Range.clip(PIDOutput + FF, turretMin, turretMax);
 
-        io.setTurretPower(clippedValue);
+        if(this.error > turretThreshold) {
+            io.setTurretPower(clippedValue);
+        }else{
+            io.setTurretPower(0.0);
+            turretController.reset();
+        }
+
     }
 
     public void setTurretSetpoint(double setPoint){
@@ -39,6 +57,10 @@ public class Turret implements TurretConstants{
 
     public double getTurretSetpoint(){
         return turretController.getSetpoint();
+    }
+
+    public double getTurretError(){
+        return error;
     }
 
     public void setVariableTurretPower(double power){

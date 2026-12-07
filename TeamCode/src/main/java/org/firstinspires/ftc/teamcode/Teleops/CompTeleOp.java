@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.Drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.Drivetrain.DrivetrainIOReal;
 import org.firstinspires.ftc.teamcode.FIntake.FIntake;
 //import org.firstinspires.ftc.teamcode.FIntake.FIntakeIOReal;
+import org.firstinspires.ftc.teamcode.FIntake.FIntakeIOReal;
 import org.firstinspires.ftc.teamcode.Intake.Intake;
 //import org.firstinspires.ftc.teamcode.Intake.IntakeIOReal;
 import org.firstinspires.ftc.teamcode.Intake.IntakeIOReal;
@@ -25,6 +26,8 @@ import org.firstinspires.ftc.teamcode.Turret.TurretIOReal;
 import org.firstinspires.ftc.teamcode.math_utils.PoseEstimator;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
+import com.qualcomm.hardware.lynx.LynxModule;
+
 
 
 @TeleOp(name = "Complete")
@@ -46,10 +49,14 @@ public class CompTeleOp extends OpMode {
         drivetrain = new Drivetrain(new DrivetrainIOReal(hardwareMap), hardwareMap);
         shooter = new Shooter(new ShooterIOReal(hardwareMap));
         intake = new Intake(new IntakeIOReal(hardwareMap));
-//        fIntake = new FIntake(new FIntakeIOReal(hardwareMap));
+        fIntake = new FIntake(new FIntakeIOReal(hardwareMap));
         turret = new Turret(new TurretIOReal(hardwareMap));
         transfer = new Transfer(new TransferIOReal(hardwareMap));
         panels = PanelsTelemetry.INSTANCE.getTelemetry();
+
+        for (LynxModule module : hardwareMap.getAll(LynxModule.class)) {
+            module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+        }
 
     }
 
@@ -61,14 +68,28 @@ public class CompTeleOp extends OpMode {
         intake.periodic();
         shooter.periodic();
         transfer.periodic();
-       // fIntake.periodic();
+        fIntake.periodic();
         turret.periodic();
 //
 //        drivetrain.driveFieldOriented(gamepad1.left_stick_x, gamepad1.left_stick_y, gamepad1.right_stick_x, Math.PI/2);
 
-        if(gamepad1.right_trigger_pressed){
+        if(gamepad1.y){
+            fIntake.fIntakeDown();
+        }else if (gamepad1.x){
+            fIntake.fIntakeUp();
+        }else{
+            fIntake.fIntakeUp();
+        }
+
+        if(gamepad1.a) {
+            intake.intake();
+            transfer.feed();
+        }else if(gamepad1.b){
+            intake.outtake();
+            transfer.backfeed();
+        }else if(gamepad1.right_trigger_pressed){
             shooter.setPollenSetpoint(100.0);
-            shooter.setNectarSetpoint(0.0);
+            shooter.setNectarSetpoint(100.0);
             shooter.pollenStopIn();
             shooter.nectarStopIn();
 
@@ -81,7 +102,7 @@ public class CompTeleOp extends OpMode {
 
             if((Math.abs(shooter.getNectarVelocity() - shooter.getNectarSetpoint())) <= ShooterConstants.nectarThreshold){
                 shooter.nectarStopOut();
-                shooter.setNectarSetpoint(0.0);
+                shooter.setNectarSetpoint(100.0);
                 transfer.feed();
                 intake.intake();
             }
@@ -94,11 +115,19 @@ public class CompTeleOp extends OpMode {
             intake.off();
         }
 
-//        if(gamepad1.dpad_up){
-//            turret.setTurretSetpoint(30.0);
-//        }else{
-//            turret.setTurretSetpoint(0.0);
-//        }
+        if(gamepad1.dpad_up){
+            turret.setTurretSetpoint(30.0);
+        }else if (gamepad1.dpad_down){
+            turret.setTurretSetpoint(-30.0);
+        }else{
+            turret.setTurretSetpoint(0.0);
+        }
+
+        if(gamepad1.dpad_right){
+            drivetrain.feetOut();
+        }else{
+            drivetrain.feetIn();
+        }
 
 
         telemetry.addData("heading", PoseEstimator.getPose().getHeading(AngleUnit.DEGREES));
@@ -106,8 +135,7 @@ public class CompTeleOp extends OpMode {
         telemetry.addData("setpoint", shooter.getPollenSetpoint());
         telemetry.addData("turret Position", turret.getTurretPosition());
         telemetry.addData("turret Setpoint", turret.getTurretSetpoint());
-
-
+        telemetry.addData("FIntake position", fIntake.getFIntakePosition());
 
         // Numeric series -> shows up in the Panels Graph widget (and Driver Station)
         panels.addData("heading", PoseEstimator.getPose().getHeading(AngleUnit.DEGREES));

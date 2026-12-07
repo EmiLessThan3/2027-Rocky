@@ -13,7 +13,7 @@ public class DrivetrainIOReal implements DrivetrainIO{
     public DcMotorEx frontRight, frontLeft, backRight, backLeft;
 //
 //    //Brakes on the bottom of the robot
-//    public Servo leftFoot, rightFoot;
+    public Servo leftFoot, rightFoot;
 
     public DrivetrainIOReal(HardwareMap hwMap) {
 
@@ -34,9 +34,9 @@ public class DrivetrainIOReal implements DrivetrainIO{
         backLeft.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
         //Servo 1 on Control Hub
-//        leftFoot = hwMap.get(Servo.class, "leftFoot");
+        leftFoot = hwMap.get(Servo.class, "leftFoot");
         //Servo 4 on Control Hub
-//        rightFoot = hwMap.get(Servo.class, "rightFoot");
+        rightFoot = hwMap.get(Servo.class, "rightFoot");
 
     }
 
@@ -81,12 +81,12 @@ public class DrivetrainIOReal implements DrivetrainIO{
      */
     @Override
     public void setFeetPosition(double lPosition, double rPosition){
-//        rightFoot.setPosition(rPosition);
+        rightFoot.setPosition(rPosition);
 //        leftFoot.setPosition(lPosition);
     }
 
     @Override
     public void updateInputs(DrivetrainIO.DrivetrainIOInputs inputs){
-        //inputs.feetPosition = rightFoot.getPosition();
+        inputs.feetPosition = rightFoot.getPosition();
     }
 }

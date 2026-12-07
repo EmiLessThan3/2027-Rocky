@@ -18,4 +18,8 @@ public class FIntake implements FIntakeConstants {
     public void fIntakeDown(){
         io.setPosition(fIntakeDownPos);
     }
+
+    public double getFIntakePosition(){
+        return inputs.fIntakePos;
+    }
 }

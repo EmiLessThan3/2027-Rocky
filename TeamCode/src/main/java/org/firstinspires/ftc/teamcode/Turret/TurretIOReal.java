@@ -42,7 +42,7 @@ public class TurretIOReal implements TurretIO{
 
     @Override
     public void setTurretPosition(double position){
-        turret.setPower(0.0);//TODO: fill in the regression value here
+        turret.setPower(0.0); // TODO change this
     }
 
 }
