@@ -45,18 +45,32 @@ public class CompTeleOp extends OpMode {
 
     @Override
     public void init() {
-        PoseEstimator.init(hardwareMap, new Pose2D(DistanceUnit.INCH, -48, -48, AngleUnit.DEGREES, 0), false, true);
+        PoseEstimator.init(hardwareMap, new Pose2D(DistanceUnit.INCH, +63.5, -14.25, AngleUnit.DEGREES, -90.0), false, true);
         drivetrain = new Drivetrain(new DrivetrainIOReal(hardwareMap), hardwareMap);
         shooter = new Shooter(new ShooterIOReal(hardwareMap));
         intake = new Intake(new IntakeIOReal(hardwareMap));
         fIntake = new FIntake(new FIntakeIOReal(hardwareMap));
-        turret = new Turret(new TurretIOReal(hardwareMap));
+        turret = new Turret(new TurretIOReal(hardwareMap), isRed);
         transfer = new Transfer(new TransferIOReal(hardwareMap));
         panels = PanelsTelemetry.INSTANCE.getTelemetry();
 
         for (LynxModule module : hardwareMap.getAll(LynxModule.class)) {
             module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
+
+    }
+
+    @Override
+    public void init_loop(){
+
+        if(gamepad1.aWasPressed()){
+
+            isRed = !isRed;
+
+        }
+
+        telemetry.addLine("[G2 A] Teleop Alliance Color: " + (isRed ? "RED" : "BLUE"));
+        telemetry.update();
 
     }
 
@@ -71,7 +85,7 @@ public class CompTeleOp extends OpMode {
         fIntake.periodic();
         turret.periodic();
 //
-//        drivetrain.driveFieldOriented(gamepad1.left_stick_x, gamepad1.left_stick_y, gamepad1.right_stick_x, Math.PI/2);
+       drivetrain.driveFieldOriented(gamepad1.left_stick_x, gamepad1.left_stick_y, gamepad1.right_stick_x, Math.PI/2);
 
         if(gamepad1.y){
             fIntake.fIntakeDown();
@@ -88,21 +102,21 @@ public class CompTeleOp extends OpMode {
             intake.outtake();
             transfer.backfeed();
         }else if(gamepad1.right_trigger_pressed){
-            shooter.setPollenSetpoint(100.0);
-            shooter.setNectarSetpoint(100.0);
+            shooter.setPollenSetpoint(120.0);
+            shooter.setNectarSetpoint(130.0);
             shooter.pollenStopIn();
             shooter.nectarStopIn();
 
             if((Math.abs(shooter.getPollenVelocity() - shooter.getPollenSetpoint())) <= ShooterConstants.pollenThreshold){
                 shooter.pollenStopOut();
-                shooter.setPollenSetpoint(100.0);
+                shooter.setPollenSetpoint(120.0);
                 transfer.feed();
                 intake.intake();
             }
 
             if((Math.abs(shooter.getNectarVelocity() - shooter.getNectarSetpoint())) <= ShooterConstants.nectarThreshold){
                 shooter.nectarStopOut();
-                shooter.setNectarSetpoint(100.0);
+                    shooter.setNectarSetpoint(130.0);
                 transfer.feed();
                 intake.intake();
             }
@@ -116,9 +130,7 @@ public class CompTeleOp extends OpMode {
         }
 
         if(gamepad1.dpad_up){
-            turret.setTurretSetpoint(30.0);
-        }else if (gamepad1.dpad_down){
-            turret.setTurretSetpoint(-30.0);
+            turret.turretAutoAim();
         }else{
             turret.setTurretSetpoint(0.0);
         }

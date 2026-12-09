@@ -82,7 +82,7 @@ public class DrivetrainIOReal implements DrivetrainIO{
     @Override
     public void setFeetPosition(double lPosition, double rPosition){
         rightFoot.setPosition(rPosition);
-//        leftFoot.setPosition(lPosition);
+        leftFoot.setPosition(lPosition);
     }
 
     @Override

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Shooter;
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.math_utils.BangBangController;
 import org.firstinspires.ftc.teamcode.math_utils.PIDController;
 
 @Configurable
@@ -12,6 +13,8 @@ public class Shooter implements ShooterConstants, ShooterIO {
     private final ShooterIO.ShooterIOInputs inputs = new ShooterIO.ShooterIOInputs();
     PIDController nectarController;
     PIDController pollenController;
+    BangBangController pollenBangBangController;
+    BangBangController nectarBangBangController;
     double pollenScaledOutput;
     double pollenClippedOutput;
     double nectarScaledOutput;
@@ -19,31 +22,41 @@ public class Shooter implements ShooterConstants, ShooterIO {
     double pollenSetPoint = 0.0;
     double nectarSetPoint = 0.0;
 
-    public static double kPP = 0.03;
-    public static double kPI = 0.001;
-    public static double kPD = 0.01;
+    public static double kPP = 0.02;
+    public static double kPI = 0.0;
+    public static double kPD = 0.0;
 
-    public static double kNP = 0.09;
-    public static double kNI = 0.001;
+    public static double kNP = 0.04;
+    public static double kNI = 0.0;
     public static double kND = 0.0;
+
+    public static double pFF = 0.004;
+    public static double nFF = 0.005;
 
     public Shooter(ShooterIO io) {
         this.io = io;
         nectarController = new PIDController(kNP, kNI, kND, controllerPeriod);
         pollenController = new PIDController(kPP, kPI, kPD, controllerPeriod);
+        pollenBangBangController = new BangBangController();
+        nectarBangBangController = new BangBangController();
+
     }
 
     public void periodic() {
         io.updateInputs(inputs);
 
-        double pFF = pollenSetPoint / pollenShooterMax;
+        nectarController.setPID(kNP, kNI, kND);
+        pollenController.setPID(kPP, kPI, kPD);
+
+        double pollenFF = (pollenSetPoint == 0.0) ? 0.0 : (pFF * pollenSetPoint);
+        double nectarFF = (nectarSetPoint == 0.0) ? 0.0 : (nFF * nectarSetPoint);
+
         double pollenPIDOutput = pollenController.calculate(inputs.pollenVelocity, pollenSetPoint);
-        pollenClippedOutput = Range.clip(pollenPIDOutput + pFF, 0.0, 1.0);
+        pollenClippedOutput = Range.clip(pollenPIDOutput + pollenFF + getBangBangPollen(), 0.0, 1.0);
         io.setPollenPower(pollenClippedOutput);
 
-        double nFF = nectarSetPoint / nectarShooterMax;
         double nectarPIDOutput = nectarController.calculate(inputs.nectarVelocity, nectarSetPoint);
-        nectarClippedOutput = Range.clip(nectarPIDOutput + nFF, 0.0, 1.0);
+        nectarClippedOutput = Range.clip(nectarPIDOutput + nectarFF + getBangBangNectar(), 0.0, 1.0);
         io.setNectarPower(nectarClippedOutput);
     }
 
@@ -67,6 +80,8 @@ public class Shooter implements ShooterConstants, ShooterIO {
      * turns off both shooters
      */
     public void turnOffShooters(){
+        nectarSetPoint = 0.0;
+        pollenSetPoint = 0.0;
         io.setNectarVelocity(0.0);
         io.setPollenVelocity(0.0);
     }
@@ -114,5 +129,22 @@ public class Shooter implements ShooterConstants, ShooterIO {
 
     public void pollenStopOut(){
         io.setPollenStopPosition(pollenStopOut);
+    }
+
+    public double getBangBangPollen(){
+        pollenBangBangController.setSetpoint(pollenSetPoint);
+        if(( Math.abs(inputs.pollenVelocity - pollenSetPoint)) < pollenBangBangTolerance || (pollenSetPoint == 0.0)){
+            return 0.0;
+        }
+        return bangBangMult * pollenBangBangController.calculate(inputs.pollenVelocity);
+    }
+
+    public double getBangBangNectar(){
+
+        nectarBangBangController.setSetpoint(nectarSetPoint);
+        if(( Math.abs(inputs.nectarVelocity - nectarSetPoint)) < nectarBangBangTolerance || (nectarSetPoint == 0.0)){
+            return 0.0;
+        }
+        return bangBangMult * nectarBangBangController.calculate(inputs.nectarVelocity);
     }
 }

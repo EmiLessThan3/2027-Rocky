@@ -14,7 +14,7 @@ public interface ShooterConstants {
 //    public static double kPI = 0.0;
 //    public static double kPD = 0.0;
     double kPF = 0.0;
-    double controllerPeriod = 0.1;
+    double controllerPeriod = 0.02;
 
     //used for tests where we need a constant velocity
     double nectarConstantVelocity = -100.0;
@@ -28,12 +28,16 @@ public interface ShooterConstants {
     double nectarStopIn = 0.5;
     double nectarStopOut = 0.3;
 
-    double nectarThreshold = 5;
-    double pollenThreshold = 5;
+    double nectarThreshold = 3;
+    double pollenThreshold = 3;
 
     double nectarShooterMax = 300.0;
     double nectarShooterMin = 0.0;
     double pollenShooterMax = 300.0;
     double pollenShooterMin = 0.0;
+
+    double pollenBangBangTolerance = 4.0;
+    double nectarBangBangTolerance = 4.0;
+    double bangBangMult = 0.0;
 
 }
