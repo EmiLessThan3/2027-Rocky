@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Turret;
 
-import static org.firstinspires.ftc.teamcode.Turret.TurretConstants.zeroOffset;
+import static org.firstinspires.ftc.teamcode.Turret.TurretConstants.zeroOffsetDegrees;
+import static org.firstinspires.ftc.teamcode.Turret.TurretConstants.zeroOffsetRadians;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -30,9 +31,13 @@ public class TurretIOReal implements TurretIO{
     @Override
     public void updateInputs (TurretIO.TurretIOInputs inputs) {
         inputs.turretPower = turret.getPower();
-        inputs.rawTurretPosition = (turretEncoder.getVoltage() / 3.2) * 360;
-        inputs.turretPosition = inputs.rawTurretPosition - zeroOffset;
-        inputs.turretPositionClipped = ((inputs.turretPosition + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
+        inputs.rawTurretPositionDegrees = (turretEncoder.getVoltage() / 3.2) * 360;
+        inputs.turretPositionDegrees = inputs.rawTurretPositionDegrees - zeroOffsetDegrees;
+        inputs.turretPositionDegreesClipped = ((inputs.turretPositionDegrees + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
+
+        inputs.rawTurretPositionRadians = (turretEncoder.getVoltage() / 3.2) * (2.0 * Math.PI);
+        inputs.turretPositionRadians = inputs.rawTurretPositionRadians - zeroOffsetRadians;
+        inputs.turretPositionRadiansClipped = ((inputs.turretPositionRadians + Math.PI) % (2 * Math.PI) + (2 * Math.PI)) % (2 * Math.PI) - Math.PI;
     }
 
     @Override

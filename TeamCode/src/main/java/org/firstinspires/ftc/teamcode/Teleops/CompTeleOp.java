@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Teleops;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -29,7 +30,7 @@ import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.hardware.lynx.LynxModule;
 
 
-
+@Configurable
 @TeleOp(name = "Complete")
 public class CompTeleOp extends OpMode {
 
@@ -41,6 +42,8 @@ public class CompTeleOp extends OpMode {
     public FIntake fIntake;
     public Turret turret;
     public Transfer transfer;
+    public static double pollenSetpoint = 120.0;
+    public static double nectarSetpoint = 120.0;
 
 
     @Override
@@ -98,25 +101,29 @@ public class CompTeleOp extends OpMode {
         if(gamepad1.a) {
             intake.intake();
             transfer.feed();
+            shooter.nectarStopIn();
+            shooter.pollenStopOut();
         }else if(gamepad1.b){
             intake.outtake();
             transfer.backfeed();
+            shooter.nectarStopIn();
+            shooter.pollenStopOut();
         }else if(gamepad1.right_trigger_pressed){
-            shooter.setPollenSetpoint(120.0);
-            shooter.setNectarSetpoint(130.0);
-            shooter.pollenStopIn();
+            shooter.setPollenSetpoint(pollenSetpoint);
+            shooter.setNectarSetpoint(nectarSetpoint);
+            shooter.pollenStopOut();
             shooter.nectarStopIn();
 
             if((Math.abs(shooter.getPollenVelocity() - shooter.getPollenSetpoint())) <= ShooterConstants.pollenThreshold){
                 shooter.pollenStopOut();
-                shooter.setPollenSetpoint(120.0);
+                shooter.setPollenSetpoint(pollenSetpoint);
                 transfer.feed();
                 intake.intake();
             }
 
             if((Math.abs(shooter.getNectarVelocity() - shooter.getNectarSetpoint())) <= ShooterConstants.nectarThreshold){
                 shooter.nectarStopOut();
-                    shooter.setNectarSetpoint(130.0);
+                    shooter.setNectarSetpoint(nectarSetpoint);
                 transfer.feed();
                 intake.intake();
             }
@@ -124,13 +131,19 @@ public class CompTeleOp extends OpMode {
             shooter.setNectarSetpoint(0.0);
             shooter.setPollenSetpoint(0.0);
             shooter.nectarStopIn();
-            shooter.pollenStopIn();
+            shooter.pollenStopOut();
             transfer.off();
             intake.off();
         }
 
+//        if(gamepad1.dpad_up){
+//            turret.turretAutoAim();
+//        }else{
+//            turret.setTurretSetpoint(0.0);
+//        }
+
         if(gamepad1.dpad_up){
-            turret.turretAutoAim();
+            turret.setTurretSetpoint(Math.toRadians(30.0));
         }else{
             turret.setTurretSetpoint(0.0);
         }
@@ -145,7 +158,7 @@ public class CompTeleOp extends OpMode {
         telemetry.addData("heading", PoseEstimator.getPose().getHeading(AngleUnit.DEGREES));
         telemetry.addData("pollenShooter Velocity", shooter.getPollenVelocity());
         telemetry.addData("setpoint", shooter.getPollenSetpoint());
-        telemetry.addData("turret Position", turret.getTurretPosition());
+        telemetry.addData("turret Position", turret.getTurretPosition(AngleUnit.DEGREES));
         telemetry.addData("turret Setpoint", turret.getTurretSetpoint());
         telemetry.addData("FIntake position", fIntake.getFIntakePosition());
 
@@ -155,10 +168,12 @@ public class CompTeleOp extends OpMode {
         panels.addData("pollen Setpoint", shooter.getPollenSetpoint());
         panels.addData("nectarShooterVelocity", shooter.getNectarVelocity());
         panels.addData("nectar Setpoint", shooter.getNectarSetpoint());
-        panels.addData("turret Position", turret.getTurretPosition());
+        panels.addData("turret Position", turret.getTurretPosition(AngleUnit.DEGREES));
         panels.addData("turret Setpoint", turret.getTurretSetpoint());
-        panels.addData("turret raw Position", turret.getRawTurretPosition());
-        panels.addData("turret clipped pos", turret.getClippedPosition());
+        panels.addData("turret raw Position", turret.getRawTurretPosition(AngleUnit.DEGREES));
+        panels.addData("turret clipped pos", turret.getClippedPosition(AngleUnit.DEGREES));
+        panels.addData("turret clipped pos radians", turret.getClippedPosition(AngleUnit.RADIANS));
+
 
         panels.debug("heading:" + PoseEstimator.getPose().getHeading(AngleUnit.DEGREES));
         panels.debug("pollenShooter Velocity:" + shooter.getPollenVelocity());

@@ -2,6 +2,10 @@ package org.firstinspires.ftc.teamcode.Shooter;
 
 import com.bylazar.configurables.annotations.Configurable;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+
 @Configurable
 public interface ShooterConstants {
     // public static double kVP = 400.0, kVI = 60.0, kVD = 30.0, kVF = 50.0;
@@ -28,8 +32,8 @@ public interface ShooterConstants {
     double nectarStopIn = 0.5;
     double nectarStopOut = 0.3;
 
-    double nectarThreshold = 3;
-    double pollenThreshold = 3;
+    double nectarThreshold = 6;
+    double pollenThreshold = 50;
 
     double nectarShooterMax = 300.0;
     double nectarShooterMin = 0.0;

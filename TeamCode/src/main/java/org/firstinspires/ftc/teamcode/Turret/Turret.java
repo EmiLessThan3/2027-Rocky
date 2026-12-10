@@ -19,10 +19,10 @@ public class Turret implements TurretConstants{
     public PIDController turretController;
     public double setPoint;
     public double error;
-    public static double kP = 0.011;
-    public static double kI = 0.002;
-    public static double kD = 0.0005;
-    public static double staticFriction = 0.045;
+    public static double kP = 0.54;
+    public static double kI = 0.0;
+    public static double kD = 0.013;
+    public static double staticFriction = 0.1;
     public Vector nectarAimVector = new Vector(0.0,0.0);
     public Vector pollenAimVector = new Vector(0.0,0.0);
     public Vector averageAimVector = new Vector(0.0,0.0);
@@ -37,7 +37,9 @@ public class Turret implements TurretConstants{
     public void periodic(){
         io.updateInputs(inputs);
 
-        this.error = Math.abs(setPoint - inputs.turretPositionClipped);
+        turretController.setPID(kP, kI, kD);
+
+        this.error = Math.abs(setPoint - inputs.turretPositionRadiansClipped);
 
         Pose2D pollenTurretCenter = new Pose2D(DistanceUnit.CM,
                 PoseEstimator.getPose().getX(DistanceUnit.CM) - ((pollenPoseOffsetMagnitude * Math.cos(pollenPoseOffsetAngle)) * Math.cos(PoseEstimator.getPose().getHeading(AngleUnit.RADIANS))),
@@ -64,24 +66,24 @@ public class Turret implements TurretConstants{
 
             if(isRed){
 
-                nectarAimVector = new Vector((nectarTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.audienceHive.getX(DistanceUnit.INCH)),
-                        (nectarTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.audienceHive.getY(DistanceUnit.INCH)));
+                nectarAimVector = new Vector((nectarTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.redAudienceHive.getX(DistanceUnit.INCH)),
+                        (nectarTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.redAudienceHive.getY(DistanceUnit.INCH)));
 
-                pollenAimVector = new Vector((pollenTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.audienceHive.getX(DistanceUnit.INCH)),
-                        (pollenTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.audienceHive.getY(DistanceUnit.INCH)));
+                pollenAimVector = new Vector((pollenTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.redAudienceHive.getX(DistanceUnit.INCH)),
+                        (pollenTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.redAudienceHive.getY(DistanceUnit.INCH)));
 
-                averageAimVector = new Vector((averageTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.audienceHive.getX(DistanceUnit.INCH)),
-                        (averageTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.audienceHive.getY(DistanceUnit.INCH)));
+                averageAimVector = new Vector((averageTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.redAudienceHive.getX(DistanceUnit.INCH)),
+                        (averageTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.redAudienceHive.getY(DistanceUnit.INCH)));
             }else{
 
-                nectarAimVector = new Vector((nectarTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.audienceHiveBlue.getX(DistanceUnit.INCH)),
-                        (nectarTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.audienceHiveBlue.getY(DistanceUnit.INCH)));
+                nectarAimVector = new Vector((nectarTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.blueAudienceHive.getX(DistanceUnit.INCH)),
+                        (nectarTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.blueAudienceHive.getY(DistanceUnit.INCH)));
 
-                pollenAimVector = new Vector((pollenTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.audienceHiveBlue.getX(DistanceUnit.INCH)),
-                        (pollenTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.audienceHiveBlue.getY(DistanceUnit.INCH)));
+                pollenAimVector = new Vector((pollenTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.blueAudienceHive.getX(DistanceUnit.INCH)),
+                        (pollenTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.blueAudienceHive.getY(DistanceUnit.INCH)));
 
-                averageAimVector = new Vector((averageTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.audienceHiveBlue.getX(DistanceUnit.INCH)),
-                        (averageTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.audienceHiveBlue.getY(DistanceUnit.INCH)));
+                averageAimVector = new Vector((averageTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.blueAudienceHive.getX(DistanceUnit.INCH)),
+                        (averageTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.blueAudienceHive.getY(DistanceUnit.INCH)));
 
             }
 
@@ -89,39 +91,31 @@ public class Turret implements TurretConstants{
         }else{
 
             if(isRed) {
-                nectarAimVector = new Vector((nectarTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.scoringHive.getX(DistanceUnit.INCH)),
-                        (nectarTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.scoringHive.getY(DistanceUnit.INCH)));
+                nectarAimVector = new Vector((nectarTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.redScoringHive.getX(DistanceUnit.INCH)),
+                        (nectarTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.redScoringHive.getY(DistanceUnit.INCH)));
 
-                pollenAimVector = new Vector((pollenTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.scoringHive.getX(DistanceUnit.INCH)),
-                        (pollenTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.scoringHive.getY(DistanceUnit.INCH)));
+                pollenAimVector = new Vector((pollenTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.redScoringHive.getX(DistanceUnit.INCH)),
+                        (pollenTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.redScoringHive.getY(DistanceUnit.INCH)));
 
-                averageAimVector = new Vector((averageTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.scoringHive.getX(DistanceUnit.INCH)),
-                        (averageTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.scoringHive.getY(DistanceUnit.INCH)));
+                averageAimVector = new Vector((averageTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.redScoringHive.getX(DistanceUnit.INCH)),
+                        (averageTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.redScoringHive.getY(DistanceUnit.INCH)));
             }else{
 
-                nectarAimVector = new Vector((nectarTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.scoringHiveBlue.getX(DistanceUnit.INCH)),
-                        (nectarTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.scoringHiveBlue.getY(DistanceUnit.INCH)));
+                nectarAimVector = new Vector((nectarTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.blueScoringHive.getX(DistanceUnit.INCH)),
+                        (nectarTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.blueScoringHive.getY(DistanceUnit.INCH)));
 
-                pollenAimVector = new Vector((pollenTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.scoringHiveBlue.getX(DistanceUnit.INCH)),
-                        (pollenTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.scoringHiveBlue.getY(DistanceUnit.INCH)));
+                pollenAimVector = new Vector((pollenTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.blueScoringHive.getX(DistanceUnit.INCH)),
+                        (pollenTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.blueScoringHive.getY(DistanceUnit.INCH)));
 
-                averageAimVector = new Vector((averageTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.scoringHiveBlue.getX(DistanceUnit.INCH)),
-                        (averageTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.scoringHiveBlue.getY(DistanceUnit.INCH)));
+                averageAimVector = new Vector((averageTurretCenter.getX(DistanceUnit.INCH) - TurretConstants.blueScoringHive.getX(DistanceUnit.INCH)),
+                        (averageTurretCenter.getY(DistanceUnit.INCH) - TurretConstants.blueScoringHive.getY(DistanceUnit.INCH)));
 
             }
 
         }
 
-
-        if (this.error < 12.0) {
-            turretController.setPID(kP, kI, kD);
-        } else {
-            turretController.setPID(kP, 0.0, kD);
-            turretController.reset();
-        }
-
-        double PIDOutput = turretController.calculate(inputs.turretPositionClipped, setPoint);
-        double FF = Math.signum(setPoint - inputs.turretPositionClipped) * staticFriction;
+        double PIDOutput = turretController.calculate(inputs.turretPositionRadiansClipped, setPoint);
+        double FF = Math.signum(setPoint - inputs.turretPositionRadiansClipped) * staticFriction;
         double clippedValue = Range.clip(PIDOutput + FF, turretMin, turretMax);
 
         if(this.error > turretThreshold) {
@@ -160,16 +154,29 @@ public class Turret implements TurretConstants{
         io.setTurretPower(power);
     }
 
-    public double getTurretPosition(){
-        return inputs.turretPosition;
+    public double getTurretPosition(AngleUnit angleUnit){
+        if(angleUnit == AngleUnit.DEGREES){
+            return inputs.turretPositionDegrees;
+        }else{
+            return inputs.turretPositionRadians;
+        }
     }
 
-    public double getRawTurretPosition(){
-        return inputs.rawTurretPosition;
+    public double getRawTurretPosition(AngleUnit angleUnit){
+        if (angleUnit == AngleUnit.DEGREES){
+            return inputs.rawTurretPositionDegrees;
+        }else{
+            return inputs.rawTurretPositionRadians;
+        }
     }
 
-    public double getClippedPosition(){
-        return inputs.turretPositionClipped;
+    public double getClippedPosition(AngleUnit angleUnit){
+        if (angleUnit == AngleUnit.DEGREES) {
+            return inputs.turretPositionDegreesClipped;
+        }else{
+            return inputs.turretPositionRadiansClipped;
+
+        }
     }
 
     public double getTurretPower(){

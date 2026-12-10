@@ -14,17 +14,23 @@ public interface TurretConstants {
     double turretMax = 0.5;
     double turretMin = -0.5;
 
-    double turretMaxAngle = 80.0;
-    double turretMinAngle = -80.0;
+    double turretMaxAngle = 1.396;
+    double turretMinAngle = -1.396;
+    //previously 80
 
-    double zeroOffset = 169.7625;
+    double zeroOffsetRadians = 2.978;
+    //169.7625
 
-    double turretThreshold = 1.5;
+    double zeroOffsetDegrees = 170.6625;
 
-    public Pose2D audienceHive = new Pose2D(DistanceUnit.CM, 35, -30, AngleUnit.DEGREES, 0);
-    public Pose2D scoringHive = new Pose2D(DistanceUnit.CM, -35, -30, AngleUnit.DEGREES, 0);
-    public Pose2D audienceHiveBlue = new Pose2D(DistanceUnit.CM, 35, -30, AngleUnit.DEGREES, 0);
-    public Pose2D scoringHiveBlue = new Pose2D(DistanceUnit.CM, -35, -30, AngleUnit.DEGREES, 0);
+
+    double turretThreshold = 0.0087;
+    //1.5
+
+    public Pose2D redAudienceHive = new Pose2D(DistanceUnit.INCH, 13, -13, AngleUnit.DEGREES, 0);
+    public Pose2D redScoringHive = new Pose2D(DistanceUnit.INCH, -13, -13, AngleUnit.DEGREES, 0);
+    public Pose2D blueAudienceHive = new Pose2D(DistanceUnit.INCH, 13, 13, AngleUnit.DEGREES, 0);
+    public Pose2D blueScoringHive = new Pose2D(DistanceUnit.INCH, -13, 13, AngleUnit.DEGREES, 0);
 
     double pollenPoseOffsetMagnitude = 0.0;
     double nectarPoseOffsetMagnitude = 0.0;

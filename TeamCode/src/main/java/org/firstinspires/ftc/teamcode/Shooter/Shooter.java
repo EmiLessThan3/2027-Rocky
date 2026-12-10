@@ -22,7 +22,7 @@ public class Shooter implements ShooterConstants, ShooterIO {
     double pollenSetPoint = 0.0;
     double nectarSetPoint = 0.0;
 
-    public static double kPP = 0.02;
+    public static double kPP = 0.04;
     public static double kPI = 0.0;
     public static double kPD = 0.0;
 
