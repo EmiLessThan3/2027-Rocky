@@ -102,16 +102,16 @@ public class CompTeleOp extends OpMode {
             intake.intake();
             transfer.feed();
             shooter.nectarStopIn();
-            shooter.pollenStopOut();
+            shooter.pollenStopIn();
         }else if(gamepad1.b){
             intake.outtake();
             transfer.backfeed();
             shooter.nectarStopIn();
-            shooter.pollenStopOut();
+            shooter.pollenStopIn();
         }else if(gamepad1.right_trigger_pressed){
             shooter.setPollenSetpoint(pollenSetpoint);
             shooter.setNectarSetpoint(nectarSetpoint);
-            shooter.pollenStopOut();
+            shooter.pollenStopIn();
             shooter.nectarStopIn();
 
             if((Math.abs(shooter.getPollenVelocity() - shooter.getPollenSetpoint())) <= ShooterConstants.pollenThreshold){
@@ -131,7 +131,7 @@ public class CompTeleOp extends OpMode {
             shooter.setNectarSetpoint(0.0);
             shooter.setPollenSetpoint(0.0);
             shooter.nectarStopIn();
-            shooter.pollenStopOut();
+            shooter.pollenStopIn();
             transfer.off();
             intake.off();
         }

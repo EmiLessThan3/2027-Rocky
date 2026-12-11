@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Shooter;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.math_utils.BangBangController;
@@ -147,4 +148,30 @@ public class Shooter implements ShooterConstants, ShooterIO {
         }
         return bangBangMult * nectarBangBangController.calculate(inputs.nectarVelocity);
     }
+
+    public Command commandShooter () {
+        return Command.build()
+                .setStart(() -> {
+                    setNectarSetpoint(120.0);
+                    setPollenSetpoint(120.0);
+                })
+                .setDone(() ->
+                        Math.abs(getNectarVelocity() - nectarSetPoint) < nectarThreshold && Math.abs(getPollenVelocity() - pollenSetPoint) < pollenThreshold
+                )
+                .requiring(this);
+    }
+
+
+    public Command commandStopShooter () {
+        return Command.build()
+                .setStart(() -> {
+                    setNectarSetpoint(0.0);
+                    setPollenSetpoint(0.0);
+                })
+                .setDone(() ->
+                        Math.abs(getNectarVelocity() - nectarSetPoint) < nectarThreshold && Math.abs(getPollenVelocity() - pollenSetPoint) < pollenThreshold
+                )
+                .requiring(this);
+    }
+
 }

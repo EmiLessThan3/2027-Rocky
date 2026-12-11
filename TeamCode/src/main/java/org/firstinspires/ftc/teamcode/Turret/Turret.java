@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Turret;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -182,4 +183,19 @@ public class Turret implements TurretConstants{
     public double getTurretPower(){
         return inputs.turretPower;
     }
+
+    public Command commandTurretAutoAim () {
+        return Command.build()
+                .setStart(this::turretAutoAim)
+                .setDone(() ->
+                        Math.abs(setPoint - inputs.turretPositionRadiansClipped) < turretThreshold
+                )
+                .requiring(this);
+    }
+
+    public void setAlliance(boolean isRed){
+        this.isRed = isRed;
+    }
+
+
 }

@@ -1,6 +1,11 @@
 package org.firstinspires.ftc.teamcode.FIntake;
 
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+
+import com.pedropathing.ivy.Command;
+
 public class FIntake implements FIntakeConstants {
 
     private final FIntakeIO io;
@@ -22,4 +27,16 @@ public class FIntake implements FIntakeConstants {
     public double getFIntakePosition(){
         return inputs.fIntakePos;
     }
+
+    public Command commandFIntake () {
+        return Command.build()
+                .setStart(this::fIntakeDown)
+                .setEnd(endCondition -> {
+                    fIntakeUp();
+                })
+                .requiring(this);
+    }
+
+    public Command commandFIntakeDown = instant(this::fIntakeDown);
+    public Command commandFIntakeUp = instant(this::fIntakeUp);
 }

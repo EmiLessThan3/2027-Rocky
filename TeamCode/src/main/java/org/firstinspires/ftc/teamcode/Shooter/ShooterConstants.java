@@ -33,7 +33,7 @@ public interface ShooterConstants {
     double nectarStopOut = 0.3;
 
     double nectarThreshold = 6;
-    double pollenThreshold = 50;
+    double pollenThreshold = 10;
 
     double nectarShooterMax = 300.0;
     double nectarShooterMin = 0.0;

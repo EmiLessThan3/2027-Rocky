@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.Transfer;
 
+import com.pedropathing.ivy.Command;
+
 import org.firstinspires.ftc.teamcode.Intake.IntakeIO;
 
 public class Transfer implements TransferConstants{
@@ -29,5 +31,14 @@ public class Transfer implements TransferConstants{
      */
     public double getTransferCurrent(){
         return inputs.transferCurrent;
+    }
+
+    public Command commandTransfer () {
+        return Command.build()
+                .setStart(this::feed)
+                .setEnd(endCondition -> {
+                    off();
+                })
+                .requiring(this);
     }
 }

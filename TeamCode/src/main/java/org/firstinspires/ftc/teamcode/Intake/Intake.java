@@ -1,5 +1,9 @@
 package org.firstinspires.ftc.teamcode.Intake;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+
+import com.pedropathing.ivy.Command;
+
 public class Intake implements IntakeConstant{
 
 
@@ -32,5 +36,15 @@ public class Intake implements IntakeConstant{
      * @return The power of the Intake Motor
      */
     public double getIntakePower() {return inputs.intakePower;}
+
+    public Command commandIntake (){
+        return Command.build()
+            .setStart(this::intake)
+            .setEnd(endCondition -> {
+                off();
+            })
+            .requiring(this);
+    }
+
 
 }
