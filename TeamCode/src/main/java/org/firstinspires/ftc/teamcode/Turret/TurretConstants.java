@@ -14,8 +14,8 @@ public interface TurretConstants {
     double turretMax = 0.5;
     double turretMin = -0.5;
 
-    double turretMaxAngle = 1.396;
-    double turretMinAngle = -1.396;
+    double turretMaxAngle = 1.571;
+    double turretMinAngle = -1.571;
     //previously 80
 
     double zeroOffsetRadians = 2.978;
@@ -24,7 +24,8 @@ public interface TurretConstants {
     double zeroOffsetDegrees = 170.6625;
 
 
-    double turretThreshold = 0.0087;
+    double turretThreshold = 0.0100;
+    //0.0087
     //1.5
 
     public Pose2D redAudienceHive = new Pose2D(DistanceUnit.INCH, 13, -13, AngleUnit.DEGREES, 0);

@@ -58,7 +58,7 @@ public class CompTeleOp extends OpMode {
     public void init() {
         PoseEstimator.init(hardwareMap, new Pose2D(DistanceUnit.INCH, 0,0,AngleUnit.DEGREES, 0.0), false, false);
         drivetrain = new Drivetrain(new DrivetrainIOReal(hardwareMap), hardwareMap);
-        shooter = new Shooter(new ShooterIOReal(hardwareMap));
+        shooter = new Shooter(new ShooterIOReal(hardwareMap), isRed);
         intake = new Intake(new IntakeIOReal(hardwareMap));
         fIntake = new FIntake(new FIntakeIOReal(hardwareMap));
         turret = new Turret(new TurretIOReal(hardwareMap), isRed);
@@ -79,6 +79,7 @@ public class CompTeleOp extends OpMode {
 
             isRed = !isRed;
             turret.setAlliance(isRed);
+            shooter.setShooterAlliance(isRed);
 
         }
 
@@ -123,15 +124,17 @@ public class CompTeleOp extends OpMode {
             shooter.pollenStopIn();
             shooter.LEDWhite();
         }else if(gamepad2.right_trigger_pressed){
-            shooter.setPollenSetpoint(pollenSetpoint);
-            shooter.setNectarSetpoint(nectarSetpoint);
+//            shooter.setPollenSetpoint(pollenSetpoint);
+//            shooter.setNectarSetpoint(nectarSetpoint);
+            shooter.autoAimShooter();
             shooter.pollenStopIn();
             shooter.nectarStopIn();
             shooter.LEDWhite();
 
             if((Math.abs(shooter.getPollenVelocity() - shooter.getPollenSetpoint())) <= ShooterConstants.pollenThreshold){
                 shooter.pollenStopOut();
-                shooter.setPollenSetpoint(pollenSetpoint);
+//                shooter.setPollenSetpoint(pollenSetpoint);
+                shooter.autoAimShooter();
                 transfer.feedShooter();
                 intake.intakeShooter();
                 shooter.LEDOn();
@@ -139,7 +142,8 @@ public class CompTeleOp extends OpMode {
 
             if((Math.abs(shooter.getNectarVelocity() - shooter.getNectarSetpoint())) <= ShooterConstants.nectarThreshold){
                 shooter.nectarStopOut();
-                    shooter.setNectarSetpoint(nectarSetpoint);
+//                    shooter.setNectarSetpoint(nectarSetpoint);
+                shooter.autoAimShooter();
                 transfer.feedShooter();
                 intake.intakeShooter();
                 shooter.LEDOn();

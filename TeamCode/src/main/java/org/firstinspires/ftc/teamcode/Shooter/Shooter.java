@@ -1,11 +1,23 @@
 package org.firstinspires.ftc.teamcode.Shooter;
 
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+
+import static org.firstinspires.ftc.teamcode.Turret.TurretConstants.blueAudienceHive;
+import static org.firstinspires.ftc.teamcode.Turret.TurretConstants.blueScoringHive;
+import static org.firstinspires.ftc.teamcode.Turret.TurretConstants.redAudienceHive;
+import static org.firstinspires.ftc.teamcode.Turret.TurretConstants.redScoringHive;
+
+import android.view.View;
+
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.math_utils.BangBangController;
 import org.firstinspires.ftc.teamcode.math_utils.PIDController;
+import org.firstinspires.ftc.teamcode.math_utils.PoseEstimator;
+import org.firstinspires.ftc.teamcode.math_utils.Vector;
 
 @Configurable
 public class Shooter implements ShooterConstants, ShooterIO {
@@ -22,6 +34,8 @@ public class Shooter implements ShooterConstants, ShooterIO {
     double nectarClippedOutput;
     double pollenSetPoint = 0.0;
     double nectarSetPoint = 0.0;
+    Vector  averageAimVector = new Vector(0,0);
+    public boolean isRed = true;
 
     //regression : y=-0.6x+127.8
     //nectar regression : y = -0.6x+156.8
@@ -37,8 +51,10 @@ public class Shooter implements ShooterConstants, ShooterIO {
     public static double pFF = 0.0045;
     public static double nFF = 0.005;
 
-    public Shooter(ShooterIO io) {
+    public Shooter(ShooterIO io, boolean isRed) {
+
         this.io = io;
+        this.isRed = isRed;
         nectarController = new PIDController(kNP, kNI, kND, controllerPeriod);
         pollenController = new PIDController(kPP, kPI, kPD, controllerPeriod);
         pollenBangBangController = new BangBangController();
@@ -47,6 +63,40 @@ public class Shooter implements ShooterConstants, ShooterIO {
     }
 
     public void periodic() {
+
+        ;
+        if(PoseEstimator.getPose().getX(DistanceUnit.INCH) > 0){
+
+            if(isRed){
+
+                averageAimVector = new Vector((redAudienceHive.getX(DistanceUnit.INCH) - PoseEstimator.getPose().getX(DistanceUnit.INCH)),
+                        (redAudienceHive.getY(DistanceUnit.INCH) - PoseEstimator.getPose().getY(DistanceUnit.INCH)));
+
+            }else{
+
+//
+                averageAimVector = new Vector((blueAudienceHive.getX(DistanceUnit.INCH) - PoseEstimator.getPose().getX(DistanceUnit.INCH)),
+                        (blueAudienceHive.getY(DistanceUnit.INCH) - PoseEstimator.getPose().getY(DistanceUnit.INCH)));
+
+
+            }
+
+
+        }else{
+
+            if(isRed) {
+
+                averageAimVector = new Vector((redScoringHive.getX(DistanceUnit.INCH) - PoseEstimator.getPose().getX(DistanceUnit.INCH)),
+                        (redScoringHive.getY(DistanceUnit.INCH)- PoseEstimator.getPose().getY(DistanceUnit.INCH)));
+
+            }else{
+
+                averageAimVector = new Vector((blueScoringHive.getX(DistanceUnit.INCH) - PoseEstimator.getPose().getX(DistanceUnit.INCH)),
+                        (blueScoringHive.getY(DistanceUnit.INCH) - PoseEstimator.getPose().getY(DistanceUnit.INCH)));
+
+            }
+
+        }
         io.updateInputs(inputs);
 
         nectarController.setPID(kNP, kNI, kND);
@@ -78,6 +128,18 @@ public class Shooter implements ShooterConstants, ShooterIO {
     public void revShooterWheelsVelocity(){
         io.setNectarVelocity(nectarConstantVelocity);
         io.setPollenVelocity(pollenConstantVelocity);
+    }
+
+    public void autoAimShooter(){
+        setPollenSetpoint((-0.6 * averageAimVector.magnitude()) + 127.8);
+        //y=-0.6x+127.8
+        setNectarSetpoint((-0.6 * averageAimVector.magnitude()) + 156.8);
+        //y = -0.6x+156.8
+
+    }
+
+    public void setShooterAlliance(boolean isRed){
+        this.isRed = isRed;
     }
 
     /**
@@ -163,19 +225,50 @@ public class Shooter implements ShooterConstants, ShooterIO {
     public Command commandRevShooter() {
         return Command.build()
                 .setStart(() -> {
-                    setNectarSetpoint(140.0);
-                    setPollenSetpoint(110.0);
+//                    setNectarSetpoint(140.0);
+//                    setPollenSetpoint(110.0);
                     nectarStopIn();
                     pollenStopIn();
-                })
-                .setDone(() ->
-                        Math.abs(getNectarVelocity() - nectarSetPoint) < nectarThreshold && Math.abs(getPollenVelocity() - pollenSetPoint) < pollenThreshold
+                }
                 )
+//                .setDone(() ->
+//                        Math.abs(getNectarVelocity() - nectarSetPoint) < nectarThreshold && Math.abs(getPollenVelocity() - pollenSetPoint) < pollenThreshold
+//                )
                 .setEnd(endCondition -> {
                     nectarStopOut();
                     pollenStopOut();
                 })
                 .requiring(this);
+    }
+
+    public Command commandRevShooterRealTheOtherOneIsMechStop (){
+        return Command.build()
+                .setStart(() -> {
+                    setNectarSetpoint(135.0);
+                    setPollenSetpoint(99.3);
+                })
+                .requiring(this);
+
+    }
+
+    public Command commandJustMechStopIn (){
+        return Command.build()
+                .setStart(() -> {
+                    nectarStopIn();
+                    pollenStopIn();
+                })
+                .requiring(this);
+
+    }
+
+    public Command commandJustMechStopOut (){
+        return Command.build()
+                .setStart(() -> {
+                    nectarStopOut();
+                    pollenStopOut();
+                })
+                .requiring(this);
+
     }
 
 

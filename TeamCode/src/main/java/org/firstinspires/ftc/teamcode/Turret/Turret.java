@@ -213,9 +213,9 @@ public class Turret implements TurretConstants{
                 .setStart(() ->
                         setTurretSetpoint(Math.toRadians(angleDeg))
                 )
-                .setDone(() ->
-                        Math.abs(setPoint - inputs.turretPositionRadiansClipped) < turretThreshold
-                )
+//                .setDone(() ->
+//                        Math.abs(setPoint - inputs.turretPositionRadiansClipped) < turretThreshold
+//                )
                 .requiring(this);
     }
 

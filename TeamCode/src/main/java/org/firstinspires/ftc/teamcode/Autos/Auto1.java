@@ -53,6 +53,8 @@ public class Auto1 extends OpMode {
     private Pose cross1, cross2, cross3, cross4;
     private Pose flowerIntakeMidpoint, flowerIntake, flowerIntakeShootMidpoint;
     private Pose shootScoring, startPoseScoring, stealFromAlliancePartner;
+    private Pose park;
+    private Pose parkMidPoint;
 
 
     private Path toGarden(){
@@ -80,11 +82,19 @@ public class Auto1 extends OpMode {
         return line((stealFromAlliancePartner), (shootScoring)).linear((stealFromAlliancePartner), (shootScoring));
     }
 
+    private Path goBackShoot(){
+        return line(garden, startPoseAudience).linear(garden, startPoseAudience);
+    }
+
     private Command intakeAndTransfer(){
         return parallel(
                 intake.commandIntake(),
                 transfer.commandTransfer()
         );
+    }
+
+    private Path goPark(){
+        return curve(startPoseAudience,parkMidPoint,park).linear(startPoseAudience,park);
     }
 
     private void initPoses() {
@@ -105,6 +115,8 @@ public class Auto1 extends OpMode {
         shootScoring              = p.of(60.5, 126, 225);
         startPoseScoring          = p.of(57.75, 8.5, 180);
         stealFromAlliancePartner  = p.of(23.6, 82.5, 180);
+        parkMidPoint = p.of(24, 36, 180);
+        park = p.of(13.0, 101.0, 270);
     }
 
     private Command intakeAndSteal(){
@@ -133,48 +145,104 @@ public class Auto1 extends OpMode {
     Command pause = waitMs(500); // waits 500ms
 
 
-    private Command AutoAim(){
+    private Command AutoAimPreRev(){
         return race(
                 intakeAndTransferTimed(1500),
-                shooter.commandRevShooter()
+                shooter.commandRevShooterRealTheOtherOneIsMechStop()
 //                turret.commandTurretAutoAim()
         );
 
     }
+
+    private Command AutoAim(){
+        return race(
+                intakeAndTransferTimed(2000),
+                shooter.commandRevShooterRealTheOtherOneIsMechStop(),
+                shooter.commandJustMechStopOut()
+//                turret.commandTurretAutoAim()
+        );
+
+    }
+
+    private Command turretAimTimedGO(double angle){
+        return race(
+                turret.commandTurretSetpoint(angle),
+                waitMs(1700)
+
+        );
+    }
+
+    private Command stopoutithink(){
+        return race(
+                shooter.commandJustMechStopOut(),
+                waitMs(3500)
+
+        );
+    }
+
+    private Command mechStopIn(){
+        return race(
+                shooter.commandJustMechStopIn(),
+                waitMs(1000)
+
+        );
+    }
+
+    private Command goToParkFlowerDown(){
+        return parallel(
+                follow(follower, goPark()),
+                fIntake.commandFIntakeUp
+        );
+    }
+
+
     private Command autoRoutineAudience() {
         return sequential(
-                turret.commandTurretSetpoint(-80),
+                mechStopIn(),
+                turretAimTimedGO(90.0),
+                AutoAimPreRev(),
                 AutoAim(),
-                shooter.commandStopShooter(),
+                mechStopIn(),
                 intakeAtGarden(),
                 intakeAndTransferTimed(400),
-                follow(follower, bezierToOtherSide()),
-                turret.commandTurretSetpoint(-30),
+                follow(follower, goBackShoot()),
+                turretAimTimedGO(90.0),
+                AutoAimPreRev(),
                 AutoAim(),
-                shooter.commandStopShooter(),
-                follow(follower, toFlower()),
-                fIntake.commandFIntakeDown,
-                intakeAndTransferTimed(1500),
-                follow(follower, shootFlowerPollen()),
-                fIntake.commandFIntakeUp,
-                turret.commandTurretSetpoint(-30),
-                AutoAim(),
-                shooter.commandStopShooter(),
-                intakeAndSteal()
+                mechStopIn(),
+                goToParkFlowerDown()
+
+
+////                shooter.commandStopShooter(),
+//                intakeAtGarden(),
+//                intakeAndTransferTimed(400),
+//                follow(follower, bezierToOtherSide()),
+//                turret.commandTurretSetpoint(-30),
+//                AutoAimPreRev(),
+//                shooter.commandStopShooter(),
+//                follow(follower, toFlower()),
+//                fIntake.commandFIntakeDown,
+//                intakeAndTransferTimed(1500),
+//                follow(follower, shootFlowerPollen()),
+//                fIntake.commandFIntakeUp,
+//                turret.commandTurretSetpoint(-30),
+//                AutoAimPreRev(),
+//                shooter.commandStopShooter(),
+//                intakeAndSteal()
         );
     }
 
     private Command autoRoutineScoring() {
         return sequential(
-                AutoAim(),
+                AutoAimPreRev(),
                 intakeAtGarden(),
                 intakeAndTransfer(),
                 follow(follower, bezierToOtherSide()),
-                AutoAim(),
+                AutoAimPreRev(),
                 follow(follower, toFlower()),
                 intakeAndTransfer(),
                 follow(follower, shootFlowerPollen()),
-                AutoAim()
+                AutoAimPreRev()
         );
     }
 
@@ -205,7 +273,7 @@ public class Auto1 extends OpMode {
         Scheduler.reset();
         PoseEstimator.init(hardwareMap, new Pose2D(DistanceUnit.INCH, isRed? 63.5 : -63.5, isRed? -14.25 : 14.25, AngleUnit.DEGREES, isRed? -90.0 : 90), false, false);
         follower = PedroConstants.create(hardwareMap);
-        shooter = new Shooter(new ShooterIOReal(hardwareMap));
+        shooter = new Shooter(new ShooterIOReal(hardwareMap), isRed);
         intake = new Intake(new IntakeIOReal(hardwareMap));
         transfer = new Transfer(new TransferIOReal(hardwareMap));
         turret = new Turret(new TurretIOReal(hardwareMap), isRed);
@@ -220,6 +288,7 @@ public class Auto1 extends OpMode {
 
         initPoses();
         turret.setAlliance(isRed);
+        shooter.setShooterAlliance(isRed);
 
         PoseEstimator.setPosition(new Pose2D(
                 DistanceUnit.INCH,
