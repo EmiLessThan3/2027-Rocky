@@ -13,6 +13,7 @@ public class ShooterIOReal implements ShooterIO, ShooterConstants{
 
     public DcMotorEx nectarShooter, pollenShooter;
     public Servo nectarStop, pollenStop;
+    public Servo indicator;
 
     public ShooterIOReal(HardwareMap hwMap){
 
@@ -23,6 +24,9 @@ public class ShooterIOReal implements ShooterIO, ShooterConstants{
         nectarStop = hwMap.get(Servo.class, "nectarStop");
         //Servo 0 on Control Hub
         pollenStop = hwMap.get(Servo.class, "pollenStop");
+
+        //servo 0 on expansion
+        indicator = hwMap.get(Servo.class, "light");
 
         nectarShooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
@@ -93,6 +97,11 @@ public class ShooterIOReal implements ShooterIO, ShooterConstants{
     @Override
     public void setNectarStopPosition(double position){
         nectarStop.setPosition(position);
+    }
+
+    @Override
+    public void setLEDLight(double color){
+        indicator.setPosition(color);
     }
 
 }

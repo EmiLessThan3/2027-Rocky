@@ -20,6 +20,8 @@ public class Transfer implements TransferConstants{
         io.setTransferPower(feedPower);
     }
 
+    public void feedShooter() {io.setTransferPower(-0.6);}
+
     public void backfeed(){
         io.setTransferPower(backfeedPower);
     }

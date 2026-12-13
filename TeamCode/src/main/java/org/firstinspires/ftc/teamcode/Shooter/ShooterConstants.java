@@ -26,14 +26,14 @@ public interface ShooterConstants {
     double nectarConstantPower = -0.9;
     double pollenConstantPower = 0.7;
 
-    double pollenStopIn = 0.05; //TODO: change all the mech stop positions
+    double pollenStopIn = 0.0;
     double pollenStopOut = 0.3;
 
     double nectarStopIn = 0.5;
     double nectarStopOut = 0.3;
 
-    double nectarThreshold = 6;
-    double pollenThreshold = 10;
+    double nectarThreshold = 4;
+    double pollenThreshold = 4.5;
 
     double nectarShooterMax = 300.0;
     double nectarShooterMin = 0.0;

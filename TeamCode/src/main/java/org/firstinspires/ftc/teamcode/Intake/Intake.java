@@ -21,6 +21,8 @@ public class Intake implements IntakeConstant{
         io.setIntakePower(intakePower);
     }
 
+    public void intakeShooter(){io.setIntakePower(0.6);}
+
     public void outtake(){
         io.setIntakePower(outtakePower);
     }

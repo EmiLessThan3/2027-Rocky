@@ -48,42 +48,36 @@ public class Auto1 extends OpMode {
     public boolean isRed;
     public boolean isAudience;
 
-    private final Pose startPoseAudience = p.of(57.75, 8.5, 180);
-    private final Pose garden = p.of(10.25, 8.5, 180);
-    private final Pose cross1 = p.of(24, 24, 180);
-    private final Pose cross2 = p.of(24, 60, 180);
-    private final Pose cross3 = p.of(36, 108, 180);
-    private final Pose cross4 = p.of(60.5, 126, 225);
-    private final Pose flowerIntakeMidpoint = p.of(58.96,112.9,135);
-    private final Pose flowerIntake = p.of(48, 127.5, 90);
-    private final Pose flowerIntakeShootMidpoint = p.of(48,117.5,90);
-    private final Pose shootScoring = p.of(60.5, 126, 225);
-    private final Pose startPoseScoring = p.of(57.75, 8.5, 180); //not correct, ignore for now
-    private final Pose stealFromAlliancePartner = p.of(23.6, 82.5, 180);
+    private Pose startPoseAudience;
+    private Pose garden;
+    private Pose cross1, cross2, cross3, cross4;
+    private Pose flowerIntakeMidpoint, flowerIntake, flowerIntakeShootMidpoint;
+    private Pose shootScoring, startPoseScoring, stealFromAlliancePartner;
+
 
     private Path toGarden(){
-        return line(allianceFlipper(startPoseAudience), allianceFlipper(garden)).linear(allianceFlipper(startPoseAudience), allianceFlipper(garden));
+        return line(startPoseAudience,(garden)).linear((startPoseAudience), (garden));
     }
 
     private Path bezierToOtherSide(){
-        return through(allianceFlipper(garden), allianceFlipper(cross1), allianceFlipper(cross2), allianceFlipper(cross3), allianceFlipper(cross4)).linear(allianceFlipper(garden), allianceFlipper(cross4));
+        return through((garden), (cross1), (cross2), (cross3), (cross4)).linear((garden), (cross4));
     }
 
     private Path toFlower(){
         // return line(allianceFlipper(cross4), allianceFlipper(flowerIntake)).linear(allianceFlipper(cross4), allianceFlipper(flowerIntake));
-        return curve(allianceFlipper(cross4), allianceFlipper(flowerIntakeMidpoint), allianceFlipper(flowerIntake)).linear(allianceFlipper(cross4), allianceFlipper(flowerIntake));
+        return curve((cross4), (flowerIntakeMidpoint), (flowerIntake)).linear((cross4), (flowerIntake));
     }
 
     private Path shootFlowerPollen(){
-        return line(allianceFlipper(flowerIntake), allianceFlipper(shootScoring)).linear(allianceFlipper(flowerIntake), allianceFlipper(shootScoring));
+        return line((flowerIntake), (shootScoring)).linear((flowerIntake), (shootScoring));
     }
 
     private Path goSteal(){
-        return line(allianceFlipper(shootScoring), allianceFlipper(stealFromAlliancePartner)).linear(allianceFlipper(shootScoring), allianceFlipper(stealFromAlliancePartner));
+        return line((shootScoring), (stealFromAlliancePartner)).linear((shootScoring), (stealFromAlliancePartner));
     }
 
     private Path shootStolen(){
-        return line(allianceFlipper(stealFromAlliancePartner), allianceFlipper(shootScoring)).linear(allianceFlipper(stealFromAlliancePartner), allianceFlipper(shootScoring));
+        return line((stealFromAlliancePartner), (shootScoring)).linear((stealFromAlliancePartner), (shootScoring));
     }
 
     private Command intakeAndTransfer(){
@@ -91,6 +85,26 @@ public class Auto1 extends OpMode {
                 intake.commandIntake(),
                 transfer.commandTransfer()
         );
+    }
+
+    private void initPoses() {
+        // Chain mirrorX and mirrorY across the field center (141.5 / 2 = 70.75) for a 180° rotation
+        PoseFactory p = isRed
+                ? PoseFactory.degrees()
+                : PoseFactory.degrees().mirrorX(70.75).mirrorY(70.75);
+
+        startPoseAudience         = p.of(57.75, 8.5, 180);
+        garden                    = p.of(10.25, 8.5, 180);
+        cross1                    = p.of(24, 24, 180);
+        cross2                    = p.of(24, 60, 180);
+        cross3                    = p.of(36, 108, 180);
+        cross4                    = p.of(60.5, 126, 225);
+        flowerIntakeMidpoint      = p.of(58.96, 112.9, 135);
+        flowerIntake              = p.of(48, 127.5, 90);
+        flowerIntakeShootMidpoint = p.of(48, 117.5, 90);
+        shootScoring              = p.of(60.5, 126, 225);
+        startPoseScoring          = p.of(57.75, 8.5, 180);
+        stealFromAlliancePartner  = p.of(23.6, 82.5, 180);
     }
 
     private Command intakeAndSteal(){
@@ -120,26 +134,32 @@ public class Auto1 extends OpMode {
 
 
     private Command AutoAim(){
-        return parallel(
-           //     intakeAndTransferTimed(0.0),
-//                shooter.commandShooter(),
+        return race(
+                intakeAndTransferTimed(1500),
+                shooter.commandRevShooter()
 //                turret.commandTurretAutoAim()
         );
 
     }
     private Command autoRoutineAudience() {
         return sequential(
+                turret.commandTurretSetpoint(-80),
                 AutoAim(),
+                shooter.commandStopShooter(),
                 intakeAtGarden(),
                 intakeAndTransferTimed(400),
                 follow(follower, bezierToOtherSide()),
+                turret.commandTurretSetpoint(-30),
                 AutoAim(),
+                shooter.commandStopShooter(),
                 follow(follower, toFlower()),
                 fIntake.commandFIntakeDown,
                 intakeAndTransferTimed(1500),
                 follow(follower, shootFlowerPollen()),
                 fIntake.commandFIntakeUp,
+                turret.commandTurretSetpoint(-30),
                 AutoAim(),
+                shooter.commandStopShooter(),
                 intakeAndSteal()
         );
     }
@@ -164,6 +184,7 @@ public class Auto1 extends OpMode {
         if (gamepad2.aWasPressed()) {
 
             isRed = !isRed;
+            turret.setAlliance(isRed);
 
         }
         if (gamepad2.bWasPressed()) {
@@ -182,7 +203,7 @@ public class Auto1 extends OpMode {
     public void init() {
 
         Scheduler.reset();
-        PoseEstimator.init(hardwareMap, new Pose2D(DistanceUnit.INCH, +63.5, -14.25, AngleUnit.DEGREES, -90.0), false, true);
+        PoseEstimator.init(hardwareMap, new Pose2D(DistanceUnit.INCH, isRed? 63.5 : -63.5, isRed? -14.25 : 14.25, AngleUnit.DEGREES, isRed? -90.0 : 90), false, false);
         follower = PedroConstants.create(hardwareMap);
         shooter = new Shooter(new ShooterIOReal(hardwareMap));
         intake = new Intake(new IntakeIOReal(hardwareMap));
@@ -197,13 +218,22 @@ public class Auto1 extends OpMode {
     @Override
     public void start() {
 
+        initPoses();
         turret.setAlliance(isRed);
 
+        PoseEstimator.setPosition(new Pose2D(
+                DistanceUnit.INCH,
+                isRed? 63.5 : -63.5,
+                isRed ? -14.25 : 14.25,
+                AngleUnit.DEGREES,
+                isRed? -90.0 : 90
+        ));
+
         if(!isAudience){
-            follower.setPose(allianceFlipper(startPoseScoring));
+            follower.setPose((startPoseScoring));
             schedule(autoRoutineScoring());
         }else {
-            follower.setPose(allianceFlipper(startPoseAudience));
+            follower.setPose((startPoseAudience));
             schedule(autoRoutineAudience());
         }
         follower.update();
@@ -219,21 +249,19 @@ public class Auto1 extends OpMode {
         turret.periodic();
         intake.periodic();
         transfer.periodic();
+        fIntake.periodic();
+        PoseEstimator.periodic();
 
     }
 
-    public Pose allianceFlipper(Pose pose){
 
-        if(isRed){
-            return pose;
-        }
+    @Override
+    public void stop(){
+       // PoseEstimator.setPosition(new Pose2D(DistanceUnit.INCH, 72 - PoseEstimator.getPose().getY(DistanceUnit.INCH),72 - PoseEstimator.getPose().getX(DistanceUnit.INCH), AngleUnit.RADIANS, PoseEstimator.getPose().getHeading(AngleUnit.RADIANS) + Math.PI/2));
+        //PoseEstimator.setPosition(new Pose2D(DistanceUnit.INCH, PoseEstimator.getPose().getX(DistanceUnit.INCH), PoseEstimator.getPose().getY(DistanceUnit.INCH), AngleUnit.RADIANS, PoseEstimator.getPose().getHeading(AngleUnit.RADIANS)));
 
-        double flippedX = 141.5 - pose.x();
-        double flippedHeading = (180.0 - pose.heading()) % 360.0;
-        if (flippedHeading < 0) {
-            flippedHeading += 360.0;
-        }
+        PoseEstimator.setPosition(new Pose2D(DistanceUnit.INCH, 72 - follower.pose().y(),follower.pose().x() - 72, AngleUnit.RADIANS, follower.pose().heading() + Math.PI/2));
 
-        return( p.of(flippedX, pose.y(), flippedHeading));
     }
+
 }

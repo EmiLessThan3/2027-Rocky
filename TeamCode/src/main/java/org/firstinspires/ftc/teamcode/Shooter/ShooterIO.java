@@ -43,4 +43,6 @@ public interface ShooterIO {
      */
     public default void setNectarStopPosition(double position) {};
 
+    public default void setLEDLight(double color) {};
+
 }

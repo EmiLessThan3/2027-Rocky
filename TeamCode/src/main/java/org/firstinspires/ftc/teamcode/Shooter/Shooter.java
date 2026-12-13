@@ -23,15 +23,18 @@ public class Shooter implements ShooterConstants, ShooterIO {
     double pollenSetPoint = 0.0;
     double nectarSetPoint = 0.0;
 
-    public static double kPP = 0.04;
+    //regression : y=-0.6x+127.8
+    //nectar regression : y = -0.6x+156.8
+
+    public static double kPP = 0.13;
     public static double kPI = 0.0;
     public static double kPD = 0.0;
 
-    public static double kNP = 0.04;
+    public static double kNP = 0.051;
     public static double kNI = 0.0;
     public static double kND = 0.0;
 
-    public static double pFF = 0.004;
+    public static double pFF = 0.0045;
     public static double nFF = 0.005;
 
     public Shooter(ShooterIO io) {
@@ -85,6 +88,14 @@ public class Shooter implements ShooterConstants, ShooterIO {
         pollenSetPoint = 0.0;
         io.setNectarVelocity(0.0);
         io.setPollenVelocity(0.0);
+    }
+
+    public void LEDOn(){
+        setLEDLight(0.555);
+    }
+
+    public void LEDWhite(){
+        setLEDLight(1.0);
     }
 
     public double getPollenSetpoint(){
@@ -149,15 +160,21 @@ public class Shooter implements ShooterConstants, ShooterIO {
         return bangBangMult * nectarBangBangController.calculate(inputs.nectarVelocity);
     }
 
-    public Command commandShooter () {
+    public Command commandRevShooter() {
         return Command.build()
                 .setStart(() -> {
-                    setNectarSetpoint(120.0);
-                    setPollenSetpoint(120.0);
+                    setNectarSetpoint(140.0);
+                    setPollenSetpoint(110.0);
+                    nectarStopIn();
+                    pollenStopIn();
                 })
                 .setDone(() ->
                         Math.abs(getNectarVelocity() - nectarSetPoint) < nectarThreshold && Math.abs(getPollenVelocity() - pollenSetPoint) < pollenThreshold
                 )
+                .setEnd(endCondition -> {
+                    nectarStopOut();
+                    pollenStopOut();
+                })
                 .requiring(this);
     }
 
@@ -167,10 +184,12 @@ public class Shooter implements ShooterConstants, ShooterIO {
                 .setStart(() -> {
                     setNectarSetpoint(0.0);
                     setPollenSetpoint(0.0);
+                    nectarStopIn();
+                    pollenStopIn();
                 })
-                .setDone(() ->
-                        Math.abs(getNectarVelocity() - nectarSetPoint) < nectarThreshold && Math.abs(getPollenVelocity() - pollenSetPoint) < pollenThreshold
-                )
+//                .setDone(() ->
+//                        Math.abs(getNectarVelocity() - nectarSetPoint) < nectarThreshold && Math.abs(getPollenVelocity() - pollenSetPoint) < pollenThreshold
+//                )
                 .requiring(this);
     }
 
