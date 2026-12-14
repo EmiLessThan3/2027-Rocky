@@ -40,7 +40,7 @@ public class Shooter implements ShooterConstants, ShooterIO {
     //regression : y=-0.6x+127.8
     //nectar regression : y = -0.6x+156.8
 
-    public static double kPP = 0.13;
+    public static double kPP = 0.2;
     public static double kPI = 0.0;
     public static double kPD = 0.0;
 

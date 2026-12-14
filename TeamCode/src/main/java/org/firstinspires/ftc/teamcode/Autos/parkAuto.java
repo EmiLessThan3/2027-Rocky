@@ -9,6 +9,7 @@ import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import static com.pedropathing.paths.interpolator.Interpolator.linear;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -49,36 +50,9 @@ public class parkAuto extends OpMode {
     public boolean isAudience;
 
     private Pose startPoseAudience;
-    private Pose garden;
-    private Pose cross1, cross2, cross3, cross4;
-    private Pose flowerIntakeMidpoint, flowerIntake, flowerIntakeShootMidpoint;
-    private Pose shootScoring, startPoseScoring, stealFromAlliancePartner;
+    private Pose park;
+    private Pose startPoseScoring;
 
-
-    private Path toGarden(){
-        return line(startPoseAudience,(garden)).linear((startPoseAudience), (garden));
-    }
-
-    private Path bezierToOtherSide(){
-        return through((garden), (cross1), (cross2), (cross3), (cross4)).linear((garden), (cross4));
-    }
-
-    private Path toFlower(){
-        // return line(allianceFlipper(cross4), allianceFlipper(flowerIntake)).linear(allianceFlipper(cross4), allianceFlipper(flowerIntake));
-        return curve((cross4), (flowerIntakeMidpoint), (flowerIntake)).linear((cross4), (flowerIntake));
-    }
-
-    private Path shootFlowerPollen(){
-        return line((flowerIntake), (shootScoring)).linear((flowerIntake), (shootScoring));
-    }
-
-    private Path goSteal(){
-        return line((shootScoring), (stealFromAlliancePartner)).linear((shootScoring), (stealFromAlliancePartner));
-    }
-
-    private Path shootStolen(){
-        return line((stealFromAlliancePartner), (shootScoring)).linear((stealFromAlliancePartner), (shootScoring));
-    }
 
     private Command intakeAndTransfer(){
         return parallel(
@@ -87,46 +61,27 @@ public class parkAuto extends OpMode {
         );
     }
 
+    private Path goPark(){
+        return line(startPoseAudience, park).linear(startPoseAudience, park);
+    }
+
     private void initPoses() {
         // Chain mirrorX and mirrorY across the field center (141.5 / 2 = 70.75) for a 180° rotation
         PoseFactory p = isRed
                 ? PoseFactory.degrees()
                 : PoseFactory.degrees().mirrorX(70.75).mirrorY(70.75);
 
-        startPoseAudience         = p.of(57.75, 8.5, 180);
-        garden                    = p.of(10.25, 8.5, 180);
-        cross1                    = p.of(24, 24, 180);
-        cross2                    = p.of(24, 60, 180);
-        cross3                    = p.of(36, 108, 180);
-        cross4                    = p.of(60.5, 126, 225);
-        flowerIntakeMidpoint      = p.of(58.96, 112.9, 135);
-        flowerIntake              = p.of(48, 127.5, 90);
-        flowerIntakeShootMidpoint = p.of(48, 117.5, 90);
-        shootScoring              = p.of(60.5, 126, 225);
+        startPoseAudience         = p.of(8.5, 79.5, 90.0);
+        park                      = p.of(12.5, 109.0, 90.0);
         startPoseScoring          = p.of(57.75, 8.5, 180);
-        stealFromAlliancePartner  = p.of(23.6, 82.5, 180);
     }
 
-    private Command intakeAndSteal(){
-        return parallel(
-                intake.commandIntake(),
-                follow(follower, goSteal())
-
-        );
-    }
 
     private Command intakeAndTransferTimed(double waitMS){
         return race(
 //                fIntake.commandFIntake(),
                 intakeAndTransfer(),
                 waitMs(waitMS)
-        );
-    }
-
-    private Command intakeAtGarden(){
-        return race(
-                follow(follower, toGarden()),
-                intakeAndTransfer()
         );
     }
 
@@ -152,38 +107,13 @@ public class parkAuto extends OpMode {
     }
     private Command autoRoutineAudience() {
         return sequential(
-                turretAimTimedGO(),
-                AutoAim(),
-//                shooter.commandStopShooter(),
-                intakeAtGarden(),
-                intakeAndTransferTimed(400),
-                follow(follower, bezierToOtherSide()),
-                turret.commandTurretSetpoint(-30),
-                AutoAim(),
-                shooter.commandStopShooter(),
-                follow(follower, toFlower()),
-                fIntake.commandFIntakeDown,
-                intakeAndTransferTimed(1500),
-                follow(follower, shootFlowerPollen()),
-                fIntake.commandFIntakeUp,
-                turret.commandTurretSetpoint(-30),
-                AutoAim(),
-                shooter.commandStopShooter(),
-                intakeAndSteal()
+                follow(follower, goPark())
         );
     }
 
     private Command autoRoutineScoring() {
         return sequential(
-                AutoAim(),
-                intakeAtGarden(),
-                intakeAndTransfer(),
-                follow(follower, bezierToOtherSide()),
-                AutoAim(),
-                follow(follower, toFlower()),
-                intakeAndTransfer(),
-                follow(follower, shootFlowerPollen()),
-                AutoAim()
+
         );
     }
 
@@ -212,7 +142,7 @@ public class parkAuto extends OpMode {
     public void init() {
 
         Scheduler.reset();
-        PoseEstimator.init(hardwareMap, new Pose2D(DistanceUnit.INCH, isRed? 63.5 : -63.5, isRed? -14.25 : 14.25, AngleUnit.DEGREES, isRed? -90.0 : 90), false, false);
+        PoseEstimator.init(hardwareMap, new Pose2D(DistanceUnit.INCH, isRed? -10.0 : 10.0, isRed? -63.4 : 63.4, AngleUnit.DEGREES, isRed? 180 : 0), false, false);
         follower = PedroConstants.create(hardwareMap);
         shooter = new Shooter(new ShooterIOReal(hardwareMap), isRed);
         intake = new Intake(new IntakeIOReal(hardwareMap));
@@ -233,10 +163,10 @@ public class parkAuto extends OpMode {
 
         PoseEstimator.setPosition(new Pose2D(
                 DistanceUnit.INCH,
-                isRed? 63.5 : -63.5,
-                isRed ? -14.25 : 14.25,
+                isRed? -10.0 : 10.0,
+                isRed ? -63.4 : 63.4,
                 AngleUnit.DEGREES,
-                isRed? -90.0 : 90
+                isRed? 180 : 0
         ));
 
         if(!isAudience){
